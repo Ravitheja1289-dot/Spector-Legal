@@ -1,65 +1,129 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
 
 export default function Home() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    
+    if (email === 'ravithejareddy1289@gmail.com' && password === 'test@123') {
+      router.push('/onboarding');
+    } else {
+      setError('Invalid credentials for demo account.');
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="flex flex-col-reverse md:flex-row h-[100dvh] w-screen overflow-hidden bg-[#000000] text-[#FFFFFF] font-sans selection:bg-white/20 selection:text-white">
+      
+      {/* Left Area - Auth */}
+      <div className="flex-none h-1/2 md:h-full md:w-[40%] flex flex-col justify-center px-8 md:px-16 lg:px-24 xl:px-32 relative z-10">
+        <div className="max-w-[320px] w-full mx-auto md:mx-0">
+          
+          <div className="flex items-center gap-3 mb-10">
+            <div className="w-8 h-8 bg-white rounded-md flex items-center justify-center shadow-md">
+              <div className="w-2.5 h-2.5 bg-black rounded-sm" />
+            </div>
+            <span className="text-xl font-medium tracking-tight">Specter</span>
+          </div>
+
+          <h1 className="text-3xl font-semibold text-[#FFFFFF] tracking-tight mb-8">
+            The AI-Powered Legal Operating System
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          <form onSubmit={handleLogin} className="space-y-4 mb-6">
+            <div>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5" htmlFor="email">Email</label>
+              <input 
+                id="email" 
+                type="email" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+                className="w-full h-11 bg-[#0A0A0A] border border-[#1F1F1F] rounded-md px-3 text-sm text-[#FFFFFF] placeholder:text-[#52525B] focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 transition-all"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1.5" htmlFor="password">Password</label>
+              <input 
+                id="password" 
+                type="password" 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full h-11 bg-[#0A0A0A] border border-[#1F1F1F] rounded-md px-3 text-sm text-[#FFFFFF] placeholder:text-[#52525B] focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 transition-all"
+              />
+            </div>
+            
+            {error && (
+              <p className="text-red-500 text-xs font-medium">{error}</p>
+            )}
+
+            <Button type="submit" className="w-full h-11 bg-[#FFFFFF] text-[#000000] hover:bg-[#E4E4E7] font-medium text-sm rounded-md transition-all duration-200 ease-out hover:scale-[1.02] active:scale-[0.98] shadow-sm">
+              Sign In with Email
+            </Button>
+          </form>
+
+          <div className="flex items-center gap-3 mb-6">
+            <div className="h-[1px] flex-1 bg-[#1F1F1F]"></div>
+            <span className="text-xs text-[#A1A1AA] uppercase tracking-wider font-medium">Or</span>
+            <div className="h-[1px] flex-1 bg-[#1F1F1F]"></div>
+          </div>
+
+          <Button variant="outline" className="w-full h-11 bg-transparent border border-[#1F1F1F] text-[#FFFFFF] hover:bg-[#0A0A0A] hover:text-white font-medium text-sm rounded-md flex items-center justify-center gap-3 transition-all duration-200 ease-out hover:scale-[1.02] active:scale-[0.98]">
+            <svg className="w-4 h-4" viewBox="0 0 24 24">
+              <path
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                fill="#4285F4"
+              />
+              <path
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                fill="#34A853"
+              />
+              <path
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                fill="#FBBC05"
+              />
+              <path
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                fill="#EA4335"
+              />
+            </svg>
+            Continue with Google
+          </Button>
+
+          <p className="text-xs text-[#A1A1AA] mt-6 leading-relaxed">
+            By continuing, you agree to the <a href="#" className="text-[#FFFFFF] hover:underline transition-colors">Terms</a> and <a href="#" className="text-[#FFFFFF] hover:underline transition-colors">Privacy Policy</a>.
           </p>
+
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </div>
+
+      {/* Right Area - Video Showcase */}
+      <div className="flex-1 h-1/2 md:h-full md:w-[60%] p-3 md:p-6 lg:p-8 flex flex-col bg-[#000000]">
+        <div className="flex-1 w-full h-full bg-[#0A0A0A] border border-[#1F1F1F] rounded-2xl overflow-hidden relative shadow-2xl flex items-center justify-center">
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
+            poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230A0A0A'/%3E%3C/svg%3E"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            {/* Real asset should replace this placeholder URL */}
+            <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" type="video/mp4" />
+          </video>
         </div>
-      </main>
+      </div>
+
     </div>
   );
 }
