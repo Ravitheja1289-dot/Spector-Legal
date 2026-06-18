@@ -65,13 +65,13 @@ export default function CreateFirstMatterPage() {
     router.push('/onboarding/upload-first-document');
   };
 
-  const activeExample = matterType ? EXAMPLES[matterType] : null;
+
 
   return (
     <div className="flex flex-col-reverse lg:flex-row h-[100dvh] w-screen overflow-hidden bg-[#000000] text-[#FFFFFF] selection:bg-[#F97316]/30 selection:text-white">
       
       {/* Left Panel: Form */}
-      <div className="flex-1 lg:w-3/5 h-full overflow-y-auto custom-scrollbar p-6 lg:p-12 xl:p-16 flex flex-col justify-center relative">
+      <div className="flex-1 lg:w-3/5 h-full overflow-y-auto custom-scrollbar px-6 py-12 lg:px-12 lg:pt-24 xl:px-16 xl:pt-32 relative">
         <div className="max-w-2xl w-full mx-auto">
           
           <div className="mb-8">
@@ -131,32 +131,6 @@ export default function CreateFirstMatterPage() {
                 ))}
               </div>
               
-              {/* Dynamic Example Panel */}
-              {activeExample && (
-                <div className="mt-4 p-4 rounded-xl border border-[#1F1F1F] bg-[#050505] animate-in fade-in slide-in-from-top-2 duration-300">
-                  <div className="text-xs text-[#A1A1AA] mb-3">How Specter organizes {matterType}</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-[#52525B] mb-1">Example Matter</div>
-                      <div className="text-sm font-medium text-white">{activeExample.matter}</div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-[#52525B] mb-1">Client</div>
-                      <div className="text-sm font-medium text-white">{activeExample.client}</div>
-                    </div>
-                    <div className="sm:col-span-2">
-                      <div className="text-[10px] uppercase tracking-wider text-[#52525B] mb-1">Documents Typically Added</div>
-                      <div className="flex flex-wrap gap-2 mt-1.5">
-                        {activeExample.docs.map(doc => (
-                          <span key={doc} className="text-xs bg-[#111111] border border-[#1F1F1F] px-2 py-1 rounded-md text-[#A1A1AA]">
-                            {doc}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Field 4: Matter Description */}
