@@ -1,0 +1,171 @@
+import Link from 'next/link';
+import { cookies } from 'next/headers';
+import { createClient } from '@/utils/supabase/server';
+import { FileText, Briefcase, Plus, Upload, Clock, AlertCircle, Users } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+
+export default async function DashboardHome() {
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
+
+  // Fetch recent matters
+  const { data: matters } = await supabase
+    .from('matters')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(4);
+
+  // Fetch recent documents
+  const { data: documents } = await supabase
+    .from('documents')
+    .select('id, filename, created_at, status, matter_id, matters(title)')
+    .order('created_at', { ascending: false })
+    .limit(5);
+
+  // Fetch recent AI insights (from matter_summaries)
+  const { data: insights } = await supabase
+    .from('matter_summaries')
+    .select('id, matter_id, risks, created_at, matters(title)')
+    .order('created_at', { ascending: false })
+    .limit(3);
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-500">
+      {/* Welcome Header & Quick Actions */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-white">Good evening, {cookieStore.get('sb-user-name')?.value || 'John'}.</h1>
+          <p className="text-[#A1A1AA] text-sm mt-1">You have {matters?.length || 0} active matters requiring attention.</p>
+        </div>
+        <div className="flex gap-3">
+          <Link 
+            href="/onboarding" 
+            className="flex items-center gap-2 px-3 py-2 bg-[#1F1F1F] hover:bg-[#27272A] text-white rounded-lg text-sm font-medium transition-colors border border-[#333333]"
+          >
+            <Upload className="w-4 h-4" />
+            Upload Document
+          </Link>
+          <Link 
+            href="/onboarding" 
+            className="flex items-center gap-2 px-3 py-2 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-sm font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)]"
+          >
+            <Plus className="w-4 h-4" />
+            New Matter
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Main Column */}
+        <div className="lg:col-span-2 space-y-5">
+          {/* Active Matters */}
+          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
+            <div className="p-4 border-b border-[#1F1F1F] flex justify-between items-center bg-[#050505]">
+              <h2 className="text-[15px] font-semibold text-white flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-[#F97316]" />
+                Active Matters
+              </h2>
+              <Link href="/dashboard/matters" className="text-[13px] text-[#F97316] hover:text-[#EA580C] font-medium">View all</Link>
+            </div>
+            <div className="divide-y divide-[#1F1F1F]">
+              {matters && matters.length > 0 ? (
+                matters.map((matter) => (
+                  <Link href={`/dashboard/matters/${matter.id}`} key={matter.id} className="p-4 flex items-start justify-between hover:bg-[#FFFFFF]/5 transition-colors block">
+                    <div>
+                      <h3 className="text-white text-[14px] font-medium mb-1">{matter.title}</h3>
+                      <div className="flex items-center gap-3 text-[13px] text-[#A1A1AA]">
+                        <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {matter.client_name || 'No Client'}</span>
+                        <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {formatDistanceToNow(new Date(matter.created_at))} ago</span>
+                      </div>
+                    </div>
+                    <div className="bg-[#1F1F1F] text-[#E4E4E7] text-[11px] px-2 py-0.5 rounded-md font-medium">
+                      {matter.matter_type || 'General'}
+                    </div>
+                  </Link>
+                ))
+              ) : (
+                <div className="p-8 text-center text-[#A1A1AA]">No active matters found.</div>
+              )}
+            </div>
+          </section>
+
+          {/* Recent Documents */}
+          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
+            <div className="p-4 border-b border-[#1F1F1F] flex justify-between items-center bg-[#050505]">
+              <h2 className="text-[15px] font-semibold text-white flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#F97316]" />
+                Recent Documents
+              </h2>
+              <Link href="/dashboard/documents" className="text-[13px] text-[#F97316] hover:text-[#EA580C] font-medium">View all</Link>
+            </div>
+            <div className="divide-y divide-[#1F1F1F]">
+              {documents && documents.length > 0 ? (
+                documents.map((doc) => (
+                  <div key={doc.id} className="p-3.5 flex items-center justify-between hover:bg-[#FFFFFF]/5 transition-colors">
+                    <div className="flex items-center gap-3 overflow-hidden">
+                      <div className="w-8 h-8 rounded-lg bg-[#1F1F1F] flex items-center justify-center shrink-0 border border-[#333333]">
+                        <FileText className="w-4 h-4 text-[#A1A1AA]" />
+                      </div>
+                      <div className="truncate">
+                        <h3 className="text-white text-[13px] font-medium truncate">{doc.filename}</h3>
+                        <p className="text-[11px] text-[#A1A1AA] truncate">{doc.matters?.title || 'Unknown Matter'}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className={`text-[11px] px-2 py-0.5 rounded-md font-medium ${
+                        doc.status === 'processed' ? 'bg-green-500/10 text-green-500 border border-green-500/20' : 
+                        doc.status === 'failed' ? 'bg-red-500/10 text-red-500 border border-red-500/20' : 
+                        'bg-blue-500/10 text-blue-500 border border-blue-500/20'
+                      }`}>
+                        {doc.status}
+                      </span>
+                      <span className="text-[11px] text-[#71717A] hidden sm:block">
+                        {formatDistanceToNow(new Date(doc.created_at))} ago
+                      </span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="p-8 text-center text-[#A1A1AA]">No documents uploaded yet.</div>
+              )}
+            </div>
+          </section>
+        </div>
+
+        {/* Side Column */}
+        <div className="space-y-5">
+          {/* AI Insights & Risks */}
+          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
+            <div className="p-4 border-b border-[#1F1F1F] bg-[#050505]">
+              <h2 className="text-[15px] font-semibold text-white flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-[#F97316]" />
+                Critical AI Insights
+              </h2>
+            </div>
+            <div className="p-4 space-y-3">
+              {insights && insights.length > 0 ? (
+                insights.map((insight) => (
+                  <div key={insight.id} className="bg-[#18181B] border border-[#27272A] rounded-lg p-3.5 relative overflow-hidden group">
+                    <div className="absolute top-0 left-0 w-1 h-full bg-[#F97316]"></div>
+                    <Link href={`/dashboard/matters/${insight.matter_id}`} className="block">
+                      <h4 className="text-[11px] font-semibold text-[#F97316] uppercase tracking-wider mb-1.5">
+                        {insight.matters?.title}
+                      </h4>
+                      <p className="text-[13px] text-[#E4E4E7] line-clamp-3 leading-relaxed">
+                        {insight.risks && insight.risks.length > 0 ? insight.risks[0] : 'No critical risks detected in the latest analysis.'}
+                      </p>
+                    </Link>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center text-[#A1A1AA] text-sm py-4">No recent insights generated.</div>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Need to import Users icon, I forgot it in the lucide-react import
