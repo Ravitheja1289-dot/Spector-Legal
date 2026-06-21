@@ -5,9 +5,11 @@ import { notFound } from 'next/navigation';
 import { 
   ArrowLeft, Briefcase, FileText, Calendar, 
   ShieldAlert, BookOpen, MessageSquare, Clock, Users,
-  CheckCircle2, AlertTriangle, FileWarning, HelpCircle
+  CheckCircle2, AlertTriangle, FileWarning, HelpCircle, ExternalLink
 } from 'lucide-react';
 import { format } from 'date-fns';
+import DeleteDocumentButton from '@/components/dashboard/DeleteDocumentButton';
+import { deleteDocument } from '@/app/dashboard/documents/actions';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -27,18 +29,33 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
     .single();
 
   if (matterError || !matter) {
-    notFound();
+    return (
+      <div className="p-8 text-center bg-[#0A0A0A] border border-red-900/50 rounded-xl m-8">
+        <h2 className="text-xl font-bold text-red-500 mb-2">Matter Not Found or Access Denied</h2>
+        <p className="text-[#A1A1AA] mb-4">We couldn't retrieve this matter. It may have been deleted, or you might not have permission to view it.</p>
+        <pre className="text-left bg-black p-4 rounded text-xs text-red-400 overflow-auto border border-[#1F1F1F]">
+          {JSON.stringify(matterError || { message: 'Matter is null' }, null, 2)}
+        </pre>
+        <div className="mt-6 text-[#71717A] text-xs">
+          Matter ID: {id}<br/>
+          Current User ID: {(await supabase.auth.getUser()).data.user?.id || 'Not logged in'}
+        </div>
+        <Link href="/dashboard/matters" className="mt-6 inline-block px-4 py-2 bg-[#F97316] text-white rounded-lg font-medium">
+          Return to Matters
+        </Link>
+      </div>
+    );
   }
 
   // Fetch Documents
-  const { data: documents } = await supabase
+  const { data: documents, error: documentsError } = await supabase
     .from('documents')
     .select('*')
     .eq('matter_id', id)
     .order('created_at', { ascending: false });
 
   // Fetch AI Summary
-  const { data: summary } = await supabase
+  const { data: summary, error: summaryError } = await supabase
     .from('matter_summaries')
     .select('*')
     .eq('matter_id', id)
@@ -87,48 +104,25 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
             </section>
           )}
 
-          {/* Key Risks & Legal References Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Risks */}
-            <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-[#1F1F1F] bg-[#050505] flex items-center gap-2">
-                <ShieldAlert className="w-5 h-5 text-red-500" />
-                <h2 className="text-lg font-semibold text-white">Critical Risks</h2>
-              </div>
-              <div className="p-5 space-y-3">
-                {summary?.risks && summary.risks.length > 0 ? (
-                  summary.risks.map((risk: string, i: number) => (
-                    <div key={i} className="flex gap-3 items-start">
-                      <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                      <p className="text-sm text-[#E4E4E7] leading-relaxed">{risk}</p>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-[#A1A1AA] text-sm">No critical risks identified.</p>
-                )}
-              </div>
-            </section>
-
-            {/* Legal References */}
-            <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-[#1F1F1F] bg-[#050505] flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-blue-400" />
-                <h2 className="text-lg font-semibold text-white">Legal References</h2>
-              </div>
-              <div className="p-5 space-y-3">
-                {summary?.legal_references && summary.legal_references.length > 0 ? (
-                  summary.legal_references.map((ref: string, i: number) => (
-                    <div key={i} className="flex gap-3 items-start bg-[#18181B] border border-[#27272A] p-3 rounded-lg">
-                      <FileWarning className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                      <p className="text-sm text-[#E4E4E7]">{ref}</p>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-[#A1A1AA] text-sm">No key legal references found.</p>
-                )}
-              </div>
-            </section>
-          </div>
+          {/* Legal References */}
+          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-xl">
+            <div className="p-4 border-b border-[#1F1F1F] bg-[#050505] flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-blue-400" />
+              <h2 className="text-lg font-semibold text-white">Legal References</h2>
+            </div>
+            <div className="p-5 space-y-3">
+              {summary?.legal_references && summary.legal_references.length > 0 ? (
+                summary.legal_references.map((ref: string, i: number) => (
+                  <div key={i} className="flex gap-3 items-start bg-[#18181B] border border-[#27272A] p-3 rounded-lg">
+                    <FileWarning className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                    <p className="text-sm text-[#E4E4E7]">{ref}</p>
+                  </div>
+                ))
+              ) : (
+                <p className="text-[#A1A1AA] text-sm">No key legal references found.</p>
+              )}
+            </div>
+          </section>
 
           {/* Documents Table */}
           <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-xl">
@@ -137,9 +131,17 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
                 <FileText className="w-5 h-5 text-[#F97316]" />
                 <h2 className="text-lg font-semibold text-white">Matter Documents</h2>
               </div>
-              <span className="text-xs font-semibold bg-[#1F1F1F] text-[#A1A1AA] px-2.5 py-1 rounded-full border border-[#333333]">
-                {documents?.length || 0} Files
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-semibold bg-[#1F1F1F] text-[#A1A1AA] px-2.5 py-1 rounded-full border border-[#333333]">
+                  {documents?.length || 0} Files
+                </span>
+                <Link 
+                  href={`/dashboard/documents/upload?matter_id=${id}`}
+                  className="flex items-center gap-2 px-3 py-1.5 bg-[#F97316] hover:bg-[#EA580C] text-white text-xs rounded-lg font-medium transition-colors"
+                >
+                  Upload
+                </Link>
+              </div>
             </div>
             <div className="divide-y divide-[#1F1F1F]">
               {documents && documents.length > 0 ? (
@@ -162,6 +164,23 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
                       }`}>
                         {doc.status}
                       </span>
+                      <Link href={`?chat=${doc.id}&docName=${encodeURIComponent(doc.filename)}`} className="text-[#A1A1AA] hover:text-[#F97316] transition-colors" title="Chat with Document">
+                        <MessageSquare className="w-4 h-4" />
+                      </Link>
+                      <a 
+                        href={supabase.storage.from('matter-documents').getPublicUrl(doc.storage_path).data.publicUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#A1A1AA] hover:text-[#3B82F6] transition-colors"
+                        title="Open in new tab"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                      <DeleteDocumentButton 
+                        id={doc.id} 
+                        storagePath={doc.storage_path} 
+                        deleteDocumentAction={deleteDocument} 
+                      />
                     </div>
                   </div>
                 ))
@@ -231,30 +250,38 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
             </div>
           </section>
 
-          {/* Suggested Questions */}
-          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
-            <div className="p-4 border-b border-[#1F1F1F] bg-[#050505]">
-              <h2 className="text-base font-semibold text-white flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-[#F97316]" />
-                Suggested Questions
-              </h2>
-            </div>
-            <div className="p-5 space-y-3">
-              {summary?.suggested_questions && summary.suggested_questions.length > 0 ? (
-                summary.suggested_questions.map((q: string, i: number) => (
-                  <button key={i} className="w-full text-left bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] transition-colors p-3 rounded-lg flex items-start gap-3 group">
-                    <MessageSquare className="w-4 h-4 text-[#A1A1AA] group-hover:text-[#F97316] shrink-0 mt-0.5 transition-colors" />
-                    <p className="text-sm text-[#E4E4E7] group-hover:text-white transition-colors">{q}</p>
-                  </button>
-                ))
-              ) : (
-                <p className="text-[#A1A1AA] text-sm text-center py-4">No suggested questions available.</p>
-              )}
-            </div>
-          </section>
+
 
         </div>
       </div>
+
+      {/* Suggested Questions - Full Width */}
+      <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-xl mt-6">
+        <div className="p-4 border-b border-[#1F1F1F] bg-[#050505]">
+          <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-[#F97316]" />
+            Suggested AI Questions
+          </h2>
+        </div>
+        <div className="p-5">
+          {summary?.suggested_questions && summary.suggested_questions.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {summary.suggested_questions.map((q: string, i: number) => (
+                <Link 
+                  key={i} 
+                  href={`?chatq=${encodeURIComponent(q)}`} 
+                  className="w-full text-left bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] transition-all p-4 rounded-lg flex items-start gap-3 group shadow-sm hover:shadow-md"
+                >
+                  <MessageSquare className="w-5 h-5 text-[#A1A1AA] group-hover:text-[#F97316] shrink-0 transition-colors" />
+                  <p className="text-[14px] text-[#E4E4E7] group-hover:text-white transition-colors leading-relaxed">{q}</p>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[#A1A1AA] text-sm text-center py-4">No suggested questions available.</p>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

@@ -26,11 +26,17 @@ def process_document(document_id: str):
         doc_record = doc_res.data[0]
         
         file_data = supabase.storage.from_("matter-documents").download(doc_record["storage_path"])
-        text = extract_text(file_data, doc_record["filename"])
+        mime_type = doc_record.get("mime_type", "application/pdf")
+        text = extract_text(file_data, doc_record["filename"], mime_type)
         if not text.strip():
-            raise Exception("No readable text found in document.")
+            raise Exception("No readable text found in document. Both native extraction and OCR failed.")
             
         chunks = chunk_document(text)
+        print(f"Total chunks generated: {len(chunks)}")
+        
+        if len(chunks) == 0:
+            raise Exception("No readable text found in document. Both native extraction and OCR failed.")
+            
         for index, chunk_text in enumerate(chunks):
             embedding = generate_embedding(chunk_text)
             supabase.table("document_chunks").insert({

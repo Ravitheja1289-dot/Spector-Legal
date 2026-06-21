@@ -27,38 +27,57 @@ def generate_query_embedding(query: str) -> list[float]:
     )
     return result['embedding']
 
-def chat_with_matter(matter_id: str, question: str):
+def chat_with_matter(matter_id: str, question: str, document_id: str = None):
     if not supabase:
         raise Exception("Supabase client not initialized")
         
-    # 1. Embed the query
-    query_embedding = generate_query_embedding(question)
-    
-    # 2. Search document_chunks via Supabase RPC
-    response = supabase.rpc(
-        'match_document_chunks',
-        {
-            'query_embedding': query_embedding,
-            'target_matter_id': matter_id,
-            'match_threshold': 0.1, # Keep threshold low to ensure we get results
-            'match_count': 10       # Get top 10 chunks
-        }
-    ).execute()
-    
-    chunks = response.data
-    
-    # 3. Construct Context Prompt
     context_text = ""
-    if chunks:
-        for chunk in chunks:
-            context_text += f"\n\n--- DOCUMENT: {chunk['filename']} ---\n"
-            context_text += chunk['chunk_text']
+    
+    if document_id:
+        # Fetch document filename
+        doc_response = supabase.table('documents').select('filename').eq('id', document_id).execute()
+        filename = doc_response.data[0]['filename'] if doc_response.data else "Selected Document"
+        
+        # Fetch all chunks for the specific document
+        response = supabase.table('document_chunks').select('chunk_text').eq('document_id', document_id).order('chunk_index').execute()
+        chunks = response.data
+        
+        if chunks:
+            context_text += f"\n\n--- DOCUMENT: {filename} ---\n"
+            for chunk in chunks:
+                context_text += chunk['chunk_text'] + "\n"
+        else:
+            context_text = "No relevant context found in this document."
+    elif matter_id:
+        # 1. Embed the query
+        query_embedding = generate_query_embedding(question)
+        
+        # 2. Search document_chunks via Supabase RPC
+        response = supabase.rpc(
+            'match_document_chunks',
+            {
+                'query_embedding': query_embedding,
+                'target_matter_id': matter_id,
+                'match_threshold': 0.1, # Keep threshold low to ensure we get results
+                'match_count': 10       # Get top 10 chunks
+            }
+        ).execute()
+        
+        chunks = response.data
+        
+        # 3. Construct Context Prompt
+        if chunks:
+            for chunk in chunks:
+                context_text += f"\n\n--- DOCUMENT: {chunk['filename']} ---\n"
+                context_text += chunk['chunk_text']
+        else:
+            context_text = "No relevant context found in the uploaded documents."
     else:
-        context_text = "No relevant context found in the uploaded documents."
+        raise Exception("Must provide either matter_id or document_id")
         
     prompt = f"""
     You are Specter, an expert AI legal assistant.
-    Answer the user's question based strictly on the provided context chunks from the matter's documents.
+    Answer the user's question based strictly on the provided context chunks from the selected document(s).
     
     If the context does not contain the answer, say so explicitly. Do not hallucinate external facts.
     

@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { createClient } from '@/utils/supabase/server';
-import { Briefcase, Search, Filter, Plus, Users, Clock, FileText, ChevronRight } from 'lucide-react';
+import { Briefcase, Search, Filter, Plus, Users, Clock, FileText } from 'lucide-react';
 import { formatDistanceToNow, format } from 'date-fns';
+import DeleteMatterButton from '@/components/dashboard/DeleteMatterButton';
+import { deleteMatter } from './actions';
 
 export const metadata = {
   title: 'Matters | Specter Legal OS',
@@ -63,15 +65,15 @@ export default async function MattersPage() {
                 <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Type</th>
                 <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Documents</th>
                 <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Opened</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider text-right">Action</th>
+                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider text-right">Delete</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1F1F1F]">
               {matters && matters.length > 0 ? (
                 matters.map((matter) => (
-                  <tr key={matter.id} className="hover:bg-[#FFFFFF]/5 transition-colors group">
+                  <tr key={matter.id} className="hover:bg-[#FFFFFF]/5 transition-colors group relative">
                     <td className="p-4">
-                      <Link href={`/dashboard/matters/${matter.id}`} className="font-semibold text-white hover:text-[#F97316] transition-colors block">
+                      <Link href={`/dashboard/matters/${matter.id}`} className="font-semibold text-white hover:text-[#F97316] transition-colors block after:absolute after:inset-0">
                         {matter.title}
                       </Link>
                       <div className="text-xs text-[#71717A] mt-1 line-clamp-1">{matter.description || 'No description provided'}</div>
@@ -102,13 +104,8 @@ export default async function MattersPage() {
                         {formatDistanceToNow(new Date(matter.created_at))} ago
                       </div>
                     </td>
-                    <td className="p-4 text-right">
-                      <Link 
-                        href={`/dashboard/matters/${matter.id}`}
-                        className="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-[#F97316]/10 text-[#A1A1AA] hover:text-[#F97316] transition-colors"
-                      >
-                        <ChevronRight className="w-5 h-5" />
-                      </Link>
+                    <td className="p-4 text-right relative z-10">
+                      <DeleteMatterButton id={matter.id} deleteMatterAction={deleteMatter} />
                     </td>
                   </tr>
                 ))

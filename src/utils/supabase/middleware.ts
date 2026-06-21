@@ -48,8 +48,18 @@ export async function updateSession(request: NextRequest) {
     user &&
     request.nextUrl.pathname === '/'
   ) {
+    const { data: orgs } = await supabase
+      .from('organizations')
+      .select('id')
+      .eq('owner_id', user.id)
+      .limit(1);
+
     const url = request.nextUrl.clone()
-    url.pathname = '/onboarding'
+    if (orgs && orgs.length > 0) {
+      url.pathname = '/dashboard'
+    } else {
+      url.pathname = '/onboarding'
+    }
     return NextResponse.redirect(url)
   }
 

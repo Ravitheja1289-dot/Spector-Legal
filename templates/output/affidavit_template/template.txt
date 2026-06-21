@@ -1,0 +1,90 @@
+Affidavit Format 
+(To be submitted by bidder on non-judicial stamp paper of Rs. {{stamp_paper_value}}/ (Rupees {{stamp_paper_value_in_words}} only) duly 
+attested by Notary Public) 
+Affidavit of Mr. {{deponent_name}} S/o {{deponent_father_name}} 
+R/0 {{deponent_address}} 
+1. 
+I, the deponent above named do hereby solemnly affirm and declare as under: 
+(i) 
+That I am the Proprietor/Authorized signatory of M/s {{bidder_company_name}} 
+Having its Head Office/Regd. Office at {{bidder_company_address}} 
+2. 
+That the information/documents/Experience certificates submitted by M/s {{bidder_company_name}} 
+along with the bid for {{name_of_work}} to DEPARTMENT are genuine and 
+true and nothing has been concealed. 
+3. 
+I shall have no objection in case DEPARTMENT verifies them from issuing authority (ies). I 
+shall also have no objection in providing the original copy of the document(s), in case 
+DEPARTMENT demands so for verification. 
+4. 
+That {{bidder_company_name}} shall fully comply with the {{mii_order_reference}} 
+or any further revision at any later date during the entire 
+tenancy of the contract. (Applicable for Indian manufacturers only) 
+5. 
+I hereby confirm that in case, any document, information &/ or certificate submitted by me 
+found to be incorrect/ false fabricated, DEPARTMENT at its discretion may disqualify / reject 
+/ terminate the bid/contract and also forfeit the EMO/ All dues. 
+6. 
+I shall have no objection in case DEPARTMENT verifies any or all Bank Guarantee(s) under 
+any of the clause(s) of Contract including those issued towards Performance Guarantee from 
+the Zonal / Branch office of issuing Bank. 
+7. 
+I hereby confirm that our firm /company is not blacklisted/ barred /banned from tendering by 
+DEPARTMENT. If this information is found incorrect, DEPARTMENT at its discretion may 
+disqualify / reject / terminate the bid/ contract. 
+8. 
+The person who has signed the tender documents is our authorized representative. The 
+Company is responsible for all of his acts and omissions in the tender. 
+I, {{deponent_name}}, 
+the 
+proprietor/Authorised 
+signatory 
+of 
+M/s 
+{{bidder_company_name}} do hereby confirm that the contents of the above Affidavit are true to my 
+knowledge and nothing has been concealed there from {{place_of_affirmation}} and that no part of it is false. 
+ 
+DEPONENT 
+Verified at {{verification_place}} this {{verification_day}} day of {{verification_month_year}} DEPONENT 
+Attested By (Notary Public)
+
+Non-Blacklisting declaration   
+(To be given on Company Letter Head)  
+  
+                                                                                                                                 
+ 
+ 
+ Date: {{current_date}} 
+To,  
+{{recipient_name_title}}  
+{{recipient_department_name}}  
+{{recipient_organization_name}}  
+{{recipient_address_line_1}}  
+  
+{{recipient_address_line_2}}  
+  
+Sub: Declaration for Non-Blacklisting  
+  
+  
+Tender Reference No: {{tender_reference_number}}  
+  
+  
+Name of Tender / Work: -  
+{{tender_work_name}} 
+  
+  
+Dear Sir,  
+  
+We hereby declare that we are not blacklisted by any Central/ State Government/ agency of Central/ State 
+Government of India or any other country in the world/ Public Sector Undertaking/ any Regulatory Authorities in 
+India or any other country in the world for any kind of fraudulent activities.  
+  
+  
+  
+  
+  
+  
+  
+  
+Yours Faithfully,  
+(Signature of the Bidder, with Official Seal)

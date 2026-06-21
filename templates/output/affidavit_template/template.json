@@ -1,0 +1,91 @@
+{
+  "template_name": "Affidavit Format for Bidder",
+  "document_type": "Affidavit",
+  "category": "Bidding Documents, Legal Affidavit",
+  "description": "An affidavit submitted by a bidder in a tendering process, affirming the genuineness of submitted documents, committing to regulatory compliance, and confirming non-blacklisting status.",
+  "variables": [
+    {
+      "name": "Deponent Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "Deponent Father/Husband Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "Deponent Residence Address",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "Bidder Company Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "Bidder Company Head/Registered Office Address",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "Name of Work/Tender",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "Bidder Name (for MII compliance clause)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "Deponent Name (Verification)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "Bidder Company Name (Verification)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "Verification Location",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "Verification Day",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "Verification Month",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "sections": [
+    "Deponent Identification and Address",
+    "Declaration of Proprietorship/Authorization",
+    "Declaration of Genuineness of Documents",
+    "Consent for Verification by Department",
+    "Compliance with DIPP's PPP-MII Order",
+    "Consequences of Submitting False Information",
+    "Consent for Bank Guarantee Verification",
+    "Declaration of Non-Blacklisting Status",
+    "Authorization of Tender Signatory",
+    "Affirmation and Verification Block"
+  ],
+  "fixed_clauses": [
+    "Deponent declares proprietorship or authorized signatory status of the named company with its head/registered office address.",
+    "Affirmation that all information, documents, and experience certificates submitted with the bid for the specified work are genuine and true, with nothing concealed.",
+    "The deponent grants consent for the DEPARTMENT to verify submitted information/documents from issuing authorities and agrees to provide original copies upon demand.",
+    "The bidder commits to fully comply with DIPP's PPP-MII order no P-45021/2/2017/E II dated 15.06.17 or any future revisions during the contract tenancy (applicable for Indian manufacturers only).",
+    "Acknowledgement that if any submitted document, information, or certificate is found incorrect, false, or fabricated, the DEPARTMENT may disqualify/reject/terminate the bid/contract and forfeit the EMO/all dues.",
+    "The deponent has no objection to the DEPARTMENT verifying any Bank Guarantee(s) under the contract, including performance guarantees, from the issuing bank's Zonal/Branch office.",
+    "Confirmation that the firm/company is not blacklisted/barred/banned from tendering by the DEPARTMENT, with an understanding of consequences for incorrect information.",
+    "The person who signed the tender documents is the authorized representative, and the company is responsible for their acts and omissions.",
+    "Solemn affirmation that the contents of the affidavit are true to the deponent's knowledge, nothing has been concealed, and no part is false."
+  ]
+}

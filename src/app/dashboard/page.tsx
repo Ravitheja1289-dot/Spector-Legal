@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { createClient } from '@/utils/supabase/server';
-import { FileText, Briefcase, Plus, Upload, Clock, AlertCircle, Users } from 'lucide-react';
+import { FileText, Briefcase, Plus, Upload, Clock, AlertCircle, Users, ExternalLink } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
 export default async function DashboardHome() {
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
+
+  const { data: { user } } = await supabase.auth.getUser();
 
   // Fetch recent matters
   const { data: matters } = await supabase
@@ -18,14 +20,14 @@ export default async function DashboardHome() {
   // Fetch recent documents
   const { data: documents } = await supabase
     .from('documents')
-    .select('id, filename, created_at, status, matter_id, matters(title)')
+    .select('id, filename, created_at, status, matter_id, storage_path, matters(title)')
     .order('created_at', { ascending: false })
     .limit(5);
 
   // Fetch recent AI insights (from matter_summaries)
   const { data: insights } = await supabase
     .from('matter_summaries')
-    .select('id, matter_id, risks, created_at, matters(title)')
+    .select('id, matter_id, legal_references, created_at, matters(title)')
     .order('created_at', { ascending: false })
     .limit(3);
 
@@ -34,12 +36,12 @@ export default async function DashboardHome() {
       {/* Welcome Header & Quick Actions */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Good evening, {cookieStore.get('sb-user-name')?.value || 'John'}.</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-white">Good evening, {user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'User'}.</h1>
           <p className="text-[#A1A1AA] text-sm mt-1">You have {matters?.length || 0} active matters requiring attention.</p>
         </div>
         <div className="flex gap-3">
           <Link 
-            href="/onboarding" 
+            href="/dashboard/documents/upload" 
             className="flex items-center gap-2 px-3 py-2 bg-[#1F1F1F] hover:bg-[#27272A] text-white rounded-lg text-sm font-medium transition-colors border border-[#333333]"
           >
             <Upload className="w-4 h-4" />
@@ -119,6 +121,15 @@ export default async function DashboardHome() {
                       }`}>
                         {doc.status}
                       </span>
+                      <a 
+                        href={supabase.storage.from('matter-documents').getPublicUrl(doc.storage_path).data.publicUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#A1A1AA] hover:text-[#3B82F6] transition-colors"
+                        title="Open in new tab"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
                       <span className="text-[11px] text-[#71717A] hidden sm:block">
                         {formatDistanceToNow(new Date(doc.created_at))} ago
                       </span>
@@ -134,25 +145,25 @@ export default async function DashboardHome() {
 
         {/* Side Column */}
         <div className="space-y-5">
-          {/* AI Insights & Risks */}
+          {/* Key Legal References */}
           <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
             <div className="p-4 border-b border-[#1F1F1F] bg-[#050505]">
               <h2 className="text-[15px] font-semibold text-white flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-[#F97316]" />
-                Critical AI Insights
+                <FileText className="w-4 h-4 text-blue-400" />
+                Key Legal References
               </h2>
             </div>
             <div className="p-4 space-y-3">
               {insights && insights.length > 0 ? (
                 insights.map((insight) => (
                   <div key={insight.id} className="bg-[#18181B] border border-[#27272A] rounded-lg p-3.5 relative overflow-hidden group">
-                    <div className="absolute top-0 left-0 w-1 h-full bg-[#F97316]"></div>
+                    <div className="absolute top-0 left-0 w-1 h-full bg-blue-400"></div>
                     <Link href={`/dashboard/matters/${insight.matter_id}`} className="block">
-                      <h4 className="text-[11px] font-semibold text-[#F97316] uppercase tracking-wider mb-1.5">
+                      <h4 className="text-[11px] font-semibold text-blue-400 uppercase tracking-wider mb-1.5">
                         {insight.matters?.title}
                       </h4>
                       <p className="text-[13px] text-[#E4E4E7] line-clamp-3 leading-relaxed">
-                        {insight.risks && insight.risks.length > 0 ? insight.risks[0] : 'No critical risks detected in the latest analysis.'}
+                        {insight.legal_references && insight.legal_references.length > 0 ? insight.legal_references[0] : 'No legal references found.'}
                       </p>
                     </Link>
                   </div>

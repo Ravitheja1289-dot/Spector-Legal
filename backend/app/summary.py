@@ -33,7 +33,7 @@ def generate_matter_summary(matter_id: str):
     chunks_res = supabase.table("document_chunks").select("chunk_text").in_("document_id", doc_ids).execute()
     
     if not chunks_res.data:
-        raise Exception("No processed text chunks found for these documents.")
+        raise Exception("No processed text chunks found for these documents. This usually means text extraction and OCR failed for all documents in this matter.")
         
     full_text = "\n\n--- NEXT CHUNK ---\n\n".join([chunk["chunk_text"] for chunk in chunks_res.data])
     
@@ -48,7 +48,6 @@ def generate_matter_summary(matter_id: str):
       "parties": ["Party A", "Party B"],
       "important_dates": ["YYYY-MM-DD: Event description"],
       "legal_references": ["Statute 1", "Case Law 2"],
-      "risks": ["Risk 1", "Risk 2"],
       "suggested_questions": ["Question to ask client 1?", "Question 2?"]
     }}
     
@@ -70,15 +69,22 @@ def generate_matter_summary(matter_id: str):
     summary_data = json.loads(result_text)
     
     # 4. Store in matter_summaries
-    supabase.table("matter_summaries").insert({
+    existing_summary = supabase.table("matter_summaries").select("id").eq("matter_id", matter_id).execute()
+    
+    summary_payload = {
         "matter_id": matter_id,
         "executive_summary": summary_data.get("executive_summary", ""),
         "parties": summary_data.get("parties", []),
         "important_dates": summary_data.get("important_dates", []),
         "legal_references": summary_data.get("legal_references", []),
-        "risks": summary_data.get("risks", []),
         "suggested_questions": summary_data.get("suggested_questions", [])
-    }).execute()
+    }
+    
+    if existing_summary.data and len(existing_summary.data) > 0:
+        supabase.table("matter_summaries").update(summary_payload).eq("matter_id", matter_id).execute()
+    else:
+        supabase.table("matter_summaries").insert(summary_payload).execute()
+
     
     # 5. Update matter status
     # Supabase might throw an error if the column 'status' doesn't exist yet, 

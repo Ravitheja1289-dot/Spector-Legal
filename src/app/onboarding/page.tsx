@@ -285,27 +285,54 @@ export default function OnboardingPage() {
     }
   };
 
-  const goToAISummary = async () => {
+  const goToAISummary = async (retryCount = 0) => {
     if (!matterId) {
       router.push('/dashboard');
       return;
     }
     
     setIsGeneratingSummary(true);
+    
     try {
+      // 1. Poll database to check if all documents are processed
+      const { data: docs } = await supabase
+        .from('documents')
+        .select('status')
+        .eq('matter_id', matterId);
+        
+      if (docs && docs.length > 0) {
+        const stillProcessing = docs.some(d => d.status === 'processing' || d.status === 'uploaded');
+        
+        if (stillProcessing) {
+          // If still processing, wait 3 seconds and check again (up to 30 times = 90 seconds)
+          if (retryCount < 30) {
+            console.log(`Documents still processing, waiting... (${retryCount + 1}/30)`);
+            setTimeout(() => goToAISummary(retryCount + 1), 3000);
+            return;
+          } else {
+            throw new Error('Timed out waiting for document processing to finish.');
+          }
+        }
+      }
+
+      // 2. All documents are processed (or failed). Now we can safely generate the summary!
+      console.log('Documents finished processing. Generating summary...');
       const res = await fetch('http://localhost:8000/api/v1/generate-summary', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ matter_id: matterId })
       });
       
-      if (!res.ok) throw new Error('Failed to generate summary');
+      if (!res.ok) {
+        throw new Error('Failed to generate summary from backend');
+      }
       
       router.push(`/dashboard/matters/${matterId}`);
     } catch (e) {
       console.error(e);
-      toast.error('Failed to generate AI summary. Retrying...');
-      setIsGeneratingSummary(false);
+      toast.error('AI Processing timed out or failed. Some features may be missing.');
+      // Fallback: still send them to the dashboard so they aren't stuck
+      router.push(`/dashboard/matters/${matterId}`);
     }
   };
 

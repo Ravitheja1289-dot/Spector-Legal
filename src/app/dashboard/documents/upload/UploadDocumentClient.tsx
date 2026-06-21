@@ -1,0 +1,287 @@
+'use client';
+
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { toast } from 'sonner';
+import { createClient } from '@/utils/supabase/client';
+import { Upload, File, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+type UploadFileState = { id?: string; name: string; size: string; progress: number; complete: boolean; error?: string };
+
+function UploadForm({ matters }: { matters: { id: string, title: string }[] }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const supabase = createClient();
+  
+  // Try to default to the matter_id from the URL query parameters
+  const defaultMatterId = searchParams.get('matter_id') || '';
+  
+  const [matterId, setMatterId] = useState<string>(defaultMatterId);
+  const [uploadedFiles, setUploadedFiles] = useState<UploadFileState[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [isPolling, setIsPolling] = useState(false);
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || !matterId) {
+      if (!matterId) toast.error('Please select a matter first before uploading files.');
+      return;
+    }
+
+    const filesToUpload = Array.from(e.target.files);
+    
+    const newFilesState: UploadFileState[] = filesToUpload.map(file => ({
+      name: file.name,
+      size: (file.size / 1024 / 1024).toFixed(2) + ' MB',
+      progress: 0,
+      complete: false
+    }));
+
+    const startingIndex = uploadedFiles.length;
+    setUploadedFiles(prev => [...prev, ...newFilesState]);
+
+    for (let i = 0; i < filesToUpload.length; i++) {
+      const file = filesToUpload[i];
+      const stateIndex = startingIndex + i;
+
+      try {
+        let progress = 10;
+        setUploadedFiles(current => 
+          current.map((f, idx) => idx === stateIndex ? { ...f, progress } : f)
+        );
+
+        const progressInterval = setInterval(() => {
+          progress += Math.random() * 20;
+          if (progress > 85) progress = 85; 
+          setUploadedFiles(current => 
+            current.map((f, idx) => idx === stateIndex ? { ...f, progress } : f)
+          );
+        }, 500);
+
+        const uuid = crypto.randomUUID();
+        const storagePath = `documents/${uuid}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+
+        const { data: storageData, error: storageError } = await supabase.storage
+          .from('matter-documents')
+          .upload(storagePath, file, { cacheControl: '3600', upsert: false });
+
+        if (storageError) throw storageError;
+
+        const { data: dbData, error: dbError } = await supabase
+          .from('documents')
+          .insert([{
+            matter_id: matterId,
+            filename: file.name,
+            storage_path: storageData.path,
+            mime_type: file.type || 'application/octet-stream',
+            size: file.size,
+            status: 'uploaded'
+          }])
+          .select('id')
+          .single();
+
+        clearInterval(progressInterval);
+        if (dbError) throw dbError;
+
+        setUploadedFiles(current => 
+          current.map((f, idx) => 
+            idx === stateIndex ? { ...f, progress: 100, complete: true, id: dbData.id } : f
+          )
+        );
+
+      } catch (error: any) {
+        console.error('Upload failed', error);
+        toast.error(`Failed to upload ${file.name}`);
+        setUploadedFiles(current => 
+          current.map((f, idx) => 
+            idx === stateIndex ? { ...f, progress: 0, error: error.message || 'Upload failed' } : f
+          )
+        );
+      }
+    }
+  };
+
+  const handleFinishAndAnalyze = async () => {
+    const successfulFiles = uploadedFiles.filter(f => f.complete && f.id);
+    if (successfulFiles.length === 0) {
+      toast.error("No files successfully uploaded to analyze.");
+      return;
+    }
+
+    setIsProcessing(true);
+    
+    // 1. Trigger backend processing
+    for (const file of successfulFiles) {
+      try {
+        fetch('http://localhost:8000/api/v1/process-document', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ document_id: file.id })
+        });
+      } catch (e) {
+        console.error('Failed to trigger backend processing for', file.name, e);
+      }
+    }
+
+    // 2. Start Polling for completion
+    setIsPolling(true);
+    pollStatus(0);
+  };
+
+  const pollStatus = async (retryCount: number) => {
+    try {
+      const { data: docs } = await supabase
+        .from('documents')
+        .select('status')
+        .eq('matter_id', matterId);
+        
+      if (docs && docs.length > 0) {
+        const stillProcessing = docs.some(d => d.status === 'processing' || d.status === 'uploaded');
+        
+        if (stillProcessing) {
+          if (retryCount < 30) {
+            setTimeout(() => pollStatus(retryCount + 1), 3000);
+            return;
+          } else {
+            throw new Error('Timed out waiting for processing to finish.');
+          }
+        }
+      }
+
+      // All documents are processed (or failed), generate summary
+      const res = await fetch('http://localhost:8000/api/v1/generate-summary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ matter_id: matterId })
+      });
+      
+      if (!res.ok) {
+        console.error('Summary API returned non-ok status');
+      }
+      
+      toast.success("Documents processed and AI Summary updated!");
+      router.push(`/dashboard/matters/${matterId}`);
+      
+    } catch (e) {
+      console.error(e);
+      toast.error('AI Processing timed out or encountered an issue.');
+      router.push(`/dashboard/matters/${matterId}`);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Target Matter Selection */}
+      <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl p-6">
+        <h2 className="text-lg font-medium text-white mb-4">Select Matter</h2>
+        <div className="max-w-md">
+          <Select value={matterId} onValueChange={setMatterId} disabled={isProcessing}>
+            <SelectTrigger className="w-full bg-[#18181B] border-[#27272A] text-white">
+              <SelectValue placeholder="Choose a matter for these documents" />
+            </SelectTrigger>
+            <SelectContent className="bg-[#18181B] border-[#27272A] text-white">
+              {matters.map((matter) => (
+                <SelectItem key={matter.id} value={matter.id}>
+                  {matter.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Upload Area */}
+      {matterId && (
+        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl p-6">
+          <h2 className="text-lg font-medium text-white mb-4">Select Files</h2>
+          <div className="relative group">
+            <input
+              type="file"
+              multiple
+              onChange={handleFileUpload}
+              disabled={isProcessing}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 disabled:cursor-not-allowed"
+              accept=".pdf,.doc,.docx,image/*"
+            />
+            <div className={`border-2 border-dashed border-[#333333] rounded-xl p-12 text-center transition-all ${!isProcessing && 'group-hover:border-[#F97316]/50 group-hover:bg-[#F97316]/5'}`}>
+              <Upload className={`w-10 h-10 mx-auto mb-4 ${!isProcessing ? 'text-[#A1A1AA] group-hover:text-[#F97316] transition-colors' : 'text-[#333333]'}`} />
+              <p className="text-white font-medium mb-1">Drop files here or click to browse</p>
+              <p className="text-[#A1A1AA] text-sm">Supports PDF, DOCX, JPG, PNG up to 50MB</p>
+            </div>
+          </div>
+
+          {/* Uploaded Files List */}
+          {uploadedFiles.length > 0 && (
+            <div className="mt-8 space-y-3">
+              <h3 className="text-sm font-medium text-white mb-4">Upload Progress</h3>
+              {uploadedFiles.map((file, index) => (
+                <div key={index} className="bg-[#18181B] border border-[#27272A] rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-3">
+                      <File className="w-4 h-4 text-[#A1A1AA]" />
+                      <span className="text-sm font-medium text-white truncate max-w-[200px] sm:max-w-xs">{file.name}</span>
+                      <span className="text-xs text-[#71717A]">{file.size}</span>
+                    </div>
+                    {file.complete ? (
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                    ) : file.error ? (
+                      <AlertCircle className="w-4 h-4 text-red-500" />
+                    ) : (
+                      <span className="text-xs font-medium text-[#F97316]">{Math.round(file.progress)}%</span>
+                    )}
+                  </div>
+                  
+                  {!file.complete && !file.error && (
+                    <div className="h-1.5 w-full bg-[#27272A] rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-[#F97316] transition-all duration-300"
+                        style={{ width: `${file.progress}%` }}
+                      />
+                    </div>
+                  )}
+                  {file.error && (
+                    <p className="text-xs text-red-500 mt-1">{file.error}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Process Button */}
+          {uploadedFiles.length > 0 && (
+            <div className="mt-8 flex justify-end">
+              <button
+                onClick={handleFinishAndAnalyze}
+                disabled={isProcessing || !uploadedFiles.every(f => f.complete || f.error)}
+                className="px-6 py-3 bg-[#F97316] hover:bg-[#EA580C] disabled:bg-[#F97316]/50 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+              >
+                {isProcessing ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    {isPolling ? 'AI is Processing...' : 'Starting Analysis...'}
+                  </>
+                ) : (
+                  'Process & Analyze Documents'
+                )}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function UploadDocumentClientWrapper(props: { matters: { id: string, title: string }[] }) {
+  return (
+    <Suspense fallback={<div className="text-[#A1A1AA]">Loading upload form...</div>}>
+      <UploadForm {...props} />
+    </Suspense>
+  );
+}

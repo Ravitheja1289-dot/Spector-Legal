@@ -1,9 +1,11 @@
 from fastapi import FastAPI, BackgroundTasks, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from typing import Optional
 from app.processor import process_document
 from app.summary import generate_matter_summary
 from app.chat import chat_with_matter
+from app.document_generator import generate_document_draft
 
 app = FastAPI(title="Specter AI Processing API")
 
@@ -36,16 +38,37 @@ def trigger_summary(request: SummaryRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 class ChatRequest(BaseModel):
-    matter_id: str
+    matter_id: Optional[str] = None
+    document_id: Optional[str] = None
     question: str
 
 @app.post("/api/v1/chat")
 def trigger_chat(request: ChatRequest):
     try:
-        result = chat_with_matter(request.matter_id, request.question)
+        result = chat_with_matter(request.matter_id, request.question, request.document_id)
         return result
     except Exception as e:
         print(f"Error in chat: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+class GenerateDocumentRequest(BaseModel):
+    template_content: str
+    system_prompt: str
+    variables: dict
+    context: str
+
+@app.post("/api/v1/generate-document")
+def generate_document(request: GenerateDocumentRequest):
+    try:
+        draft = generate_document_draft(
+            template_content=request.template_content,
+            system_prompt=request.system_prompt,
+            variables=request.variables,
+            context=request.context
+        )
+        return {"status": "success", "draft": draft}
+    except Exception as e:
+        print(f"Error generating document: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/health")

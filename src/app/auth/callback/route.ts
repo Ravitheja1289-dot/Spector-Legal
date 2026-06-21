@@ -10,10 +10,25 @@ export async function GET(request: Request) {
   if (code) {
     const cookieStore = await cookies()
     const supabase = createClient(cookieStore)
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    const { error, data } = await supabase.auth.exchangeCodeForSession(code)
     
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`)
+      let finalNext = next;
+      
+      // If user is supposed to go to onboarding, check if they already have an organization
+      if (finalNext === '/onboarding' && data?.session?.user?.id) {
+        const { data: orgs } = await supabase
+          .from('organizations')
+          .select('id')
+          .eq('owner_id', data.session.user.id)
+          .limit(1);
+          
+        if (orgs && orgs.length > 0) {
+          finalNext = '/dashboard';
+        }
+      }
+
+      return NextResponse.redirect(`${origin}${finalNext}`)
     } else {
       console.error('Supabase Auth Callback Error:', error)
     }

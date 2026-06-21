@@ -9,13 +9,15 @@ import {
   Users, 
   Settings,
   LogOut,
-  ChevronDown
+  ChevronDown,
+  PenTool
 } from 'lucide-react';
 
 const navItems = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Matters', href: '/dashboard/matters', icon: Briefcase },
   { name: 'Documents', href: '/dashboard/documents', icon: FileText },
+  { name: 'Document Studio', href: '/dashboard/document-studio', icon: PenTool },
   { name: 'Clients', href: '/dashboard/clients', icon: Users },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
@@ -48,7 +50,7 @@ export default function Sidebar({ userName = 'User', initials = 'U' }: { userNam
             <Link
               key={item.name}
               href={item.href}
-              className={`flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group ${
+              className={`flex items-center px-3 py-2.5 rounded-lg text-[15px] font-medium transition-all duration-200 group ${
                 isActive 
                   ? 'bg-[#F97316]/10 text-[#F97316]' 
                   : 'text-[#A1A1AA] hover:bg-[#FFFFFF]/5 hover:text-[#FFFFFF]'

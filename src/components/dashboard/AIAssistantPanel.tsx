@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Bot, Send, User, Sparkles, AlertCircle, X } from 'lucide-react';
+import { Bot, Send, User, Sparkles, AlertCircle, X, FileText } from 'lucide-react';
+import { useParams, useSearchParams, usePathname, useRouter } from 'next/navigation';
 
 type Message = {
   id: string;
@@ -10,7 +11,21 @@ type Message = {
 };
 
 export default function AIAssistantPanel() {
+  const params = useParams();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const matterId = params?.id as string | undefined;
+  const chatDocId = searchParams?.get('chat');
+  const chatDocName = searchParams?.get('docName');
+
   const [isOpen, setIsOpen] = useState(true);
+
+  useEffect(() => {
+    if (chatDocId) {
+      setIsOpen(true);
+    }
+  }, [chatDocId]);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -30,24 +45,65 @@ export default function AIAssistantPanel() {
     scrollToBottom();
   }, [messages, isTyping]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim()) return;
 
-    const userMessage: Message = { id: Date.now().toString(), role: 'user', content: input };
+    const currentInput = input;
+    const userMessage: Message = { id: Date.now().toString(), role: 'user', content: currentInput };
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsTyping(true);
 
-    // Simulate AI response for now (to be connected to real API later)
-    setTimeout(() => {
+    if (!matterId && !chatDocId) {
+      setTimeout(() => {
+        setMessages(prev => [...prev, {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: "I'm currently operating in a global context. Please navigate to a specific Matter or Document to ask contextual questions."
+        }]);
+        setIsTyping(false);
+      }, 1000);
+      return;
+    }
+
+    try {
+      const bodyPayload: any = { question: currentInput };
+      if (matterId) bodyPayload.matter_id = matterId;
+      if (chatDocId) bodyPayload.document_id = chatDocId;
+
+      const res = await fetch('http://localhost:8000/api/v1/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyPayload)
+      });
+
+      if (!res.ok) {
+        throw new Error('Failed to get response');
+      }
+
+      const data = await res.json();
+      
+      let finalContent = data.answer;
+      if (data.sources && data.sources.length > 0) {
+        finalContent += '\n\n**Sources:**\n' + data.sources.map((s: any) => `- ${s.document_name}`).join('\n');
+      }
+
       setMessages(prev => [...prev, {
-        id: (Date.now() + 1).toString(),
+        id: Date.now().toString(),
         role: 'assistant',
-        content: "I'm currently operating in a global context. Please navigate to a specific Matter or Document to ask contextual questions."
+        content: finalContent
       }]);
+    } catch (error) {
+      console.error(error);
+      setMessages(prev => [...prev, {
+        id: Date.now().toString(),
+        role: 'assistant',
+        content: "I'm sorry, I encountered an error while trying to answer your question."
+      }]);
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   };
 
   if (!isOpen) {
@@ -88,7 +144,7 @@ export default function AIAssistantPanel() {
                 ? 'bg-[#27272A] text-white rounded-tr-none' 
                 : 'bg-[#18181B] text-[#E4E4E7] rounded-tl-none border border-[#27272A]'
             }`}>
-              {msg.content}
+              <div className="whitespace-pre-wrap">{msg.content}</div>
             </div>
           </div>
         ))}
@@ -109,6 +165,23 @@ export default function AIAssistantPanel() {
 
       {/* Input Area */}
       <div className="p-4 border-t border-[#1F1F1F] bg-[#050505]">
+        {chatDocId && (
+          <div className="mb-3 px-3 py-2 bg-[#F97316]/10 border border-[#F97316]/30 rounded-lg flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 overflow-hidden">
+              <FileText className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
+              <span className="text-xs font-medium text-[#F97316] truncate">
+                Chatting with: {chatDocName || 'Document'}
+              </span>
+            </div>
+            <button 
+              onClick={() => router.push(pathname)}
+              className="p-1 hover:bg-[#F97316]/20 rounded-md text-[#F97316] shrink-0 transition-colors"
+              title="Clear Document Context"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="relative">
           <input
             type="text"

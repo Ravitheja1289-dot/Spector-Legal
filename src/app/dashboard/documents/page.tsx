@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { createClient } from '@/utils/supabase/server';
-import { FileText, Search, Filter, Upload, MoreHorizontal, Trash2, MessageSquare } from 'lucide-react';
+import { FileText, Search, Filter, Upload, MessageSquare, ExternalLink } from 'lucide-react';
 import { formatDistanceToNow, format } from 'date-fns';
+import DeleteDocumentButton from '@/components/dashboard/DeleteDocumentButton';
+import { deleteDocument } from './actions';
 
 export const metadata = {
   title: 'Documents | Specter Legal OS',
@@ -28,7 +30,7 @@ export default async function DocumentsPage() {
           <p className="text-[#A1A1AA] mt-1">Access all uploaded case files, evidence, and contracts.</p>
         </div>
         <Link 
-          href="/onboarding" 
+          href="/dashboard/documents/upload" 
           className="flex items-center gap-2 px-4 py-2.5 bg-[#1F1F1F] hover:bg-[#27272A] border border-[#333333] text-white rounded-lg font-medium transition-colors"
         >
           <Upload className="w-4 h-4" />
@@ -109,15 +111,23 @@ export default async function DocumentsPage() {
                     </td>
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <button className="p-2 text-[#A1A1AA] hover:text-[#F97316] hover:bg-[#F97316]/10 rounded-lg transition-colors group-hover:opacity-100 opacity-50 sm:opacity-100" title="Chat with Document">
+                        <a 
+                          href={supabase.storage.from('matter-documents').getPublicUrl(doc.storage_path).data.publicUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 text-[#A1A1AA] hover:text-[#3B82F6] hover:bg-[#3B82F6]/10 rounded-lg transition-colors group-hover:opacity-100 opacity-50 sm:opacity-100"
+                          title="Open in new tab"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                        <Link href={`?chat=${doc.id}&docName=${encodeURIComponent(doc.filename)}`} className="p-2 text-[#A1A1AA] hover:text-[#F97316] hover:bg-[#F97316]/10 rounded-lg transition-colors group-hover:opacity-100 opacity-50 sm:opacity-100" title="Chat with Document">
                           <MessageSquare className="w-4 h-4" />
-                        </button>
-                        <button className="p-2 text-[#A1A1AA] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors group-hover:opacity-100 opacity-50 sm:opacity-100" title="Delete Document">
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                        <button className="p-2 text-[#A1A1AA] hover:text-white hover:bg-[#FFFFFF]/10 rounded-lg transition-colors">
-                          <MoreHorizontal className="w-4 h-4" />
-                        </button>
+                        </Link>
+                        <DeleteDocumentButton 
+                          id={doc.id} 
+                          storagePath={doc.storage_path} 
+                          deleteDocumentAction={deleteDocument} 
+                        />
                       </div>
                     </td>
                   </tr>

@@ -10,8 +10,8 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { matterName, clientName, matterType, description } = body;
 
-    // We use gemini-1.5-flash as requested by the user
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    // We use gemini-2.5-flash as requested by the user
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
     const prompt = `
     You are an expert legal AI assistant named Specter.
