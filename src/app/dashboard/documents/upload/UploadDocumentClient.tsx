@@ -181,7 +181,7 @@ function UploadForm({ matters }: { matters: { id: string, title: string }[] }) {
       <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl p-6">
         <h2 className="text-lg font-medium text-white mb-4">Select Matter</h2>
         <div className="max-w-md">
-          <Select value={matterId} onValueChange={setMatterId} disabled={isProcessing}>
+          <Select value={matterId} onValueChange={(val) => setMatterId(val || '')} disabled={isProcessing}>
             <SelectTrigger className="w-full bg-[#18181B] border-[#27272A] text-white">
               <SelectValue placeholder="Choose a matter for these documents" />
             </SelectTrigger>
