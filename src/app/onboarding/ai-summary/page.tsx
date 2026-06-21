@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { UserProfile } from '@/components/UserProfile';
@@ -15,7 +15,7 @@ interface AISummaryData {
   questions: string[];
 }
 
-export default function AISummaryPage() {
+function AISummaryContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const matterId = searchParams.get('matterId');
@@ -332,5 +332,17 @@ export default function AISummaryPage() {
       )}
 
     </div>
+  );
+}
+
+export default function AISummaryPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen w-screen bg-[#000000] flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-[#1F1F1F] border-t-[#F97316] animate-spin"></div>
+      </div>
+    }>
+      <AISummaryContent />
+    </Suspense>
   );
 }

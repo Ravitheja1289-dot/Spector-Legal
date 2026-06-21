@@ -110,7 +110,7 @@ export default async function DashboardHome() {
                       </div>
                       <div className="truncate">
                         <h3 className="text-white text-[13px] font-medium truncate">{doc.filename}</h3>
-                        <p className="text-[11px] text-[#A1A1AA] truncate">{doc.matters?.title || 'Unknown Matter'}</p>
+                        <p className="text-[11px] text-[#A1A1AA] truncate">{(doc.matters as any)?.title || 'Unknown Matter'}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
@@ -160,7 +160,7 @@ export default async function DashboardHome() {
                     <div className="absolute top-0 left-0 w-1 h-full bg-blue-400"></div>
                     <Link href={`/dashboard/matters/${insight.matter_id}`} className="block">
                       <h4 className="text-[11px] font-semibold text-blue-400 uppercase tracking-wider mb-1.5">
-                        {insight.matters?.title}
+                        {(insight.matters as any)?.title}
                       </h4>
                       <p className="text-[13px] text-[#E4E4E7] line-clamp-3 leading-relaxed">
                         {insight.legal_references && insight.legal_references.length > 0 ? insight.legal_references[0] : 'No legal references found.'}

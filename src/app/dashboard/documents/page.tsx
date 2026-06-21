@@ -84,7 +84,7 @@ export default async function DocumentsPage() {
                     </td>
                     <td className="p-4">
                       <Link href={`/dashboard/matters/${doc.matter_id}`} className="text-sm text-[#E4E4E7] hover:text-[#F97316] transition-colors underline-offset-4 hover:underline line-clamp-1 max-w-[200px]">
-                        {doc.matters?.title || 'Unknown Matter'}
+                        {(doc.matters as any)?.title || 'Unknown Matter'}
                       </Link>
                     </td>
                     <td className="p-4">
