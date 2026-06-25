@@ -52,3 +52,22 @@ export async function deleteMatter(id: string) {
   revalidatePath('/dashboard/matters');
   revalidatePath('/dashboard');
 }
+
+export async function saveNotepadContent(id: string, content: string) {
+  const supabaseAdmin = createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SECRET_KEY!
+  );
+
+  const { error } = await supabaseAdmin
+    .from('matters')
+    .update({ notepad_content: content })
+    .eq('id', id);
+
+  if (error) {
+    console.error('Failed to save notepad content:', error);
+    throw new Error('Failed to save notes');
+  }
+
+  revalidatePath(`/dashboard/matters/${id}`);
+}

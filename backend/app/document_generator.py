@@ -2,7 +2,7 @@ import os
 import google.generativeai as genai
 from dotenv import load_dotenv
 
-load_dotenv(dotenv_path='../.env.local')
+load_dotenv(dotenv_path='../.env.local', override=True)
 
 api_key = os.environ.get("GEMINI_API_KEY")
 if api_key:

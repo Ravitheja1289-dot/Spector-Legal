@@ -12,10 +12,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { logAuditAction } from '@/utils/audit';
 
 type UploadFileState = { id?: string; name: string; size: string; progress: number; complete: boolean; error?: string };
 
-function UploadForm({ matters }: { matters: { id: string, title: string }[] }) {
+function UploadForm({ matters }: { matters: { id: string, title?: string, client_name?: string, matter_type?: string, organization_id?: string }[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = createClient();
@@ -65,7 +66,9 @@ function UploadForm({ matters }: { matters: { id: string, title: string }[] }) {
         }, 500);
 
         const uuid = crypto.randomUUID();
-        const storagePath = `documents/${uuid}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+        const selectedMatter = matters.find(m => m.id === matterId);
+        const orgId = selectedMatter?.organization_id || 'unknown-org';
+        const storagePath = `${orgId}/${uuid}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
 
         const { data: storageData, error: storageError } = await supabase.storage
           .from('matter-documents')
@@ -88,6 +91,11 @@ function UploadForm({ matters }: { matters: { id: string, title: string }[] }) {
 
         clearInterval(progressInterval);
         if (dbError) throw dbError;
+
+        // Log the upload action
+        if (selectedMatter?.organization_id) {
+          await logAuditAction(supabase, 'DOCUMENT_UPLOADED', selectedMatter.organization_id, 'document', dbData.id, { filename: file.name });
+        }
 
         setUploadedFiles(current => 
           current.map((f, idx) => 
@@ -119,7 +127,8 @@ function UploadForm({ matters }: { matters: { id: string, title: string }[] }) {
     // 1. Trigger backend processing
     for (const file of successfulFiles) {
       try {
-        fetch('http://localhost:8000/api/v1/process-document', {
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+        fetch(`${apiUrl}/api/v1/process-document`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ document_id: file.id })
@@ -141,56 +150,86 @@ function UploadForm({ matters }: { matters: { id: string, title: string }[] }) {
         .select('status')
         .eq('matter_id', matterId);
         
-      if (docs && docs.length > 0) {
-        const stillProcessing = docs.some(d => d.status === 'processing' || d.status === 'uploaded');
-        
-        if (stillProcessing) {
-          if (retryCount < 30) {
-            setTimeout(() => pollStatus(retryCount + 1), 3000);
-            return;
-          } else {
-            throw new Error('Timed out waiting for processing to finish.');
-          }
+      if (!docs || docs.length === 0) {
+        router.push(`/dashboard/matters/${matterId}`);
+        return;
+      }
+      
+      const stillProcessing = docs.some(d => d.status === 'processing' || d.status === 'uploaded');
+      
+      if (stillProcessing) {
+        if (retryCount < 30) {
+          setTimeout(() => pollStatus(retryCount + 1), 3000);
+          return;
+        } else {
+          throw new Error('Timed out waiting for processing to finish.');
         }
       }
 
       // All documents are processed (or failed), generate summary
-      const res = await fetch('http://localhost:8000/api/v1/generate-summary', {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      const res = await fetch(`${apiUrl}/api/v1/generate-summary`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ matter_id: matterId })
       });
       
       if (!res.ok) {
-        console.error('Summary API returned non-ok status');
+        let errorMsg = 'Summary API returned non-ok status';
+        try {
+          const errData = await res.json();
+          if (errData.detail) errorMsg = errData.detail;
+        } catch (_) {}
+        throw new Error(errorMsg);
       }
       
       toast.success("Documents processed and AI Summary updated!");
       router.push(`/dashboard/matters/${matterId}`);
       
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      toast.error('AI Processing timed out or encountered an issue.');
+      if (e.message && (e.message.includes('No documents found') || e.message.includes('No processed text chunks found'))) {
+        toast.error('No documents could be analyzed. Summary was skipped.');
+      } else {
+        toast.error('AI Processing timed out or encountered an issue.');
+      }
       router.push(`/dashboard/matters/${matterId}`);
     }
   };
 
   return (
     <div className="space-y-8">
-      {/* Target Matter Selection */}
+      {/* Target Case Selection */}
       <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl p-6">
-        <h2 className="text-lg font-medium text-white mb-4">Select Matter</h2>
+        <h2 className="text-lg font-medium text-white mb-4">Select Case</h2>
         <div className="max-w-md">
           <Select value={matterId} onValueChange={(val) => setMatterId(val || '')} disabled={isProcessing}>
             <SelectTrigger className="w-full bg-[#18181B] border-[#27272A] text-white">
               <SelectValue placeholder="Choose a matter for these documents" />
             </SelectTrigger>
             <SelectContent className="bg-[#18181B] border-[#27272A] text-white">
-              {matters.map((matter) => (
-                <SelectItem key={matter.id} value={matter.id}>
-                  {matter.title}
+              {matters.map((matter) => {
+                let displayName = matter.title;
+                if (matter.client_name) {
+                  displayName = `${matter.client_name} - ${matter.matter_type || 'General'}`;
+                }
+                
+                if (!displayName || displayName === matter.id || (displayName.length === 36 && displayName.includes('-'))) {
+                  displayName = `Case ${matter.id.substring(0, 8)}`;
+                }
+                
+                return (
+                  <SelectItem key={matter.id} value={matter.id}>
+                    {displayName}
+                  </SelectItem>
+                );
+              })}
+              {/* Fallback if the selected matterId is not in the matters list (e.g. recently created and not synced or pagination) */}
+              {matterId && !matters.find(m => m.id === matterId) && (
+                <SelectItem key={matterId} value={matterId}>
+                  {`Case ${matterId.substring(0, 8)}`}
                 </SelectItem>
-              ))}
+              )}
             </SelectContent>
           </Select>
         </div>
@@ -278,7 +317,7 @@ function UploadForm({ matters }: { matters: { id: string, title: string }[] }) {
   );
 }
 
-export default function UploadDocumentClientWrapper(props: { matters: { id: string, title: string }[] }) {
+export default function UploadDocumentClientWrapper(props: { matters: { id: string, title: string, organization_id?: string }[] }) {
   return (
     <Suspense fallback={<div className="text-[#A1A1AA]">Loading upload form...</div>}>
       <UploadForm {...props} />

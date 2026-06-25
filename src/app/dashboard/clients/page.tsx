@@ -83,7 +83,7 @@ export default async function ClientsPage() {
             <thead>
               <tr className="border-b border-[#1F1F1F] bg-[#050505]/50">
                 <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Client Name</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Active Matters</th>
+                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Active Cases</th>
                 <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Contact Info</th>
                 <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Recent Activity</th>
                 <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider text-right">Actions</th>

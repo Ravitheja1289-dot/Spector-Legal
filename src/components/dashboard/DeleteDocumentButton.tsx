@@ -17,19 +17,45 @@ export default function DeleteDocumentButton({
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
 
-  const handleDelete = () => {
-    if (window.confirm("Are you sure you want to delete this document? This action cannot be undone.")) {
-      startTransition(async () => {
-        try {
-          await deleteDocumentAction(id, storagePath);
-          toast.success("Document deleted successfully");
-          router.refresh();
-        } catch (error) {
-          console.error(error);
-          toast.error("Failed to delete document");
+  const handleDelete = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const row = e.currentTarget.closest('tr') || e.currentTarget.closest('.group') as HTMLElement;
+
+    toast("Are you sure you want to delete this document?", {
+      description: "This action cannot be undone.",
+      action: {
+        label: "Delete",
+        onClick: () => {
+          if (row) {
+            row.style.opacity = '0.5';
+            row.style.pointerEvents = 'none';
+          }
+          
+          startTransition(async () => {
+            try {
+              await deleteDocumentAction(id, storagePath);
+              toast.success("Document deleted successfully");
+              if (row) row.style.display = 'none'; // Hide instead of remove to prevent React crash
+              router.refresh();
+            } catch (error) {
+              console.error(error);
+              toast.error("Failed to delete document");
+              if (row) {
+                row.style.opacity = '1';
+                row.style.pointerEvents = 'auto';
+                row.style.display = ''; // Restore display
+              }
+            }
+          });
         }
-      });
-    }
+      },
+      cancel: {
+        label: "Cancel",
+        onClick: () => {}
+      }
+    });
   };
 
   return (

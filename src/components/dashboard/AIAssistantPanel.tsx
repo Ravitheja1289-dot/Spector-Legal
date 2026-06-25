@@ -18,6 +18,7 @@ export default function AIAssistantPanel() {
   const matterId = params?.id as string | undefined;
   const chatDocId = searchParams?.get('chat');
   const chatDocName = searchParams?.get('docName');
+  const chatQ = searchParams?.get('chatq');
 
   const [isOpen, setIsOpen] = useState(true);
 
@@ -36,6 +37,7 @@ export default function AIAssistantPanel() {
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -45,14 +47,27 @@ export default function AIAssistantPanel() {
     scrollToBottom();
   }, [messages, isTyping]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim()) return;
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
 
-    const currentInput = input;
-    const userMessage: Message = { id: Date.now().toString(), role: 'user', content: currentInput };
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isOpen]);
+
+  const sendMessage = async (text: string) => {
+    if (!text.trim()) return;
+
+    const userMessage: Message = { id: Date.now().toString(), role: 'user', content: text };
     setMessages(prev => [...prev, userMessage]);
-    setInput('');
     setIsTyping(true);
 
     if (!matterId && !chatDocId) {
@@ -60,7 +75,7 @@ export default function AIAssistantPanel() {
         setMessages(prev => [...prev, {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: "I'm currently operating in a global context. Please navigate to a specific Matter or Document to ask contextual questions."
+          content: "I'm currently operating in a global context. Please navigate to a specific Case or Document to ask contextual questions."
         }]);
         setIsTyping(false);
       }, 1000);
@@ -68,11 +83,12 @@ export default function AIAssistantPanel() {
     }
 
     try {
-      const bodyPayload: any = { question: currentInput };
+      const bodyPayload: any = { question: text };
       if (matterId) bodyPayload.matter_id = matterId;
       if (chatDocId) bodyPayload.document_id = chatDocId;
 
-      const res = await fetch('http://localhost:8000/api/v1/chat', {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      const res = await fetch(`${apiUrl}/api/v1/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(bodyPayload)
@@ -106,11 +122,34 @@ export default function AIAssistantPanel() {
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+    const currentInput = input;
+    setInput('');
+    await sendMessage(currentInput);
+  };
+
+  useEffect(() => {
+    if (chatQ) {
+      setIsOpen(true);
+      setInput(chatQ);
+      
+      const newSearchParams = new URLSearchParams(searchParams?.toString() || '');
+      newSearchParams.delete('chatq');
+      const searchStr = newSearchParams.toString();
+      const newUrl = searchStr ? `${pathname}?${searchStr}` : pathname;
+      
+      router.replace(newUrl, { scroll: false });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatQ]);
+
   if (!isOpen) {
     return (
       <button 
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 w-14 h-14 bg-[#F97316] rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(249,115,22,0.3)] hover:scale-105 transition-transform"
+        className="fixed bottom-6 right-6 w-14 h-14 bg-[#F97316] rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(249,115,22,0.3)] hover:scale-105 transition-transform z-[60]"
       >
         <Sparkles className="w-6 h-6 text-white" />
       </button>
@@ -118,12 +157,15 @@ export default function AIAssistantPanel() {
   }
 
   return (
-    <aside className="w-80 bg-[#0A0A0A] border-l border-[#1F1F1F] flex flex-col h-screen sticky top-0 shrink-0 shadow-2xl">
+      <aside 
+        ref={panelRef}
+        className="fixed bottom-24 right-4 md:right-6 w-[calc(100vw-2rem)] md:w-96 h-[600px] max-h-[80vh] bg-[#0A0A0A] border border-[#27272A] rounded-2xl flex flex-col shadow-2xl z-[60] overflow-hidden"
+      >
       {/* Header */}
-      <div className="h-16 flex items-center justify-between px-5 border-b border-[#1F1F1F] bg-[#050505]">
+      <div className="h-14 flex items-center justify-between px-5 border-b border-[#1F1F1F] bg-[#050505]">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-[#F97316]" />
-          <h2 className="text-[#FFFFFF] text-sm font-semibold tracking-wide">Specter AI</h2>
+          <Sparkles className="w-4 h-4 text-[#F97316]" />
+          <h2 className="text-[#FFFFFF] text-[13px] font-semibold tracking-wide">Specter AI</h2>
         </div>
         <button onClick={() => setIsOpen(false)} className="text-[#A1A1AA] hover:text-white transition-colors">
           <X className="w-4 h-4" />

@@ -4,6 +4,7 @@ import { createClient } from '@/utils/supabase/server';
 import { FileText, Search, Filter, Upload, MessageSquare, ExternalLink } from 'lucide-react';
 import { formatDistanceToNow, format } from 'date-fns';
 import DeleteDocumentButton from '@/components/dashboard/DeleteDocumentButton';
+import EditableFilename from '@/components/dashboard/EditableFilename';
 import { deleteDocument } from './actions';
 
 export const metadata = {
@@ -23,7 +24,7 @@ export default async function DocumentsPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-white flex items-center gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-3">
             <FileText className="w-8 h-8 text-[#F97316]" />
             Document Library
           </h1>
@@ -45,11 +46,11 @@ export default async function DocumentsPage() {
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#71717A]" />
             <input 
               type="text" 
-              placeholder="Search documents by name or matter..." 
-              className="w-full bg-[#18181B] border border-[#27272A] text-white text-sm rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-[#F97316]/50 focus:ring-1 focus:ring-[#F97316]/50 transition-all placeholder-[#71717A]"
+              placeholder="Search documents by name or case..." 
+              className="w-full bg-[#18181B] border border-[#27272A] text-white text-[13px] rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-[#F97316]/50 focus:ring-1 focus:ring-[#F97316]/50 transition-all placeholder-[#71717A]"
             />
           </div>
-          <button className="flex items-center gap-2 px-4 py-2.5 bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-white rounded-lg font-medium transition-colors text-sm">
+          <button className="flex items-center gap-2 px-4 py-2.5 bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-white rounded-lg font-medium transition-colors text-[13px]">
             <Filter className="w-4 h-4" />
             Filters
           </button>
@@ -61,7 +62,7 @@ export default async function DocumentsPage() {
             <thead>
               <tr className="border-b border-[#1F1F1F] bg-[#050505]/50">
                 <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">File Name</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Associated Matter</th>
+                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Associated Case</th>
                 <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Size</th>
                 <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Status</th>
                 <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Date Added</th>
@@ -77,18 +78,20 @@ export default async function DocumentsPage() {
                         <div className="w-9 h-9 rounded bg-[#1F1F1F] border border-[#333333] flex items-center justify-center shrink-0">
                           <FileText className="w-4 h-4 text-[#A1A1AA]" />
                         </div>
-                        <span className="font-medium text-white max-w-[200px] truncate block" title={doc.filename}>
-                          {doc.filename}
-                        </span>
+                        <EditableFilename 
+                          documentId={doc.id}
+                          initialFilename={doc.filename}
+                          textClassName="font-medium text-[13px] text-white max-w-[200px] truncate block"
+                        />
                       </div>
                     </td>
                     <td className="p-4">
-                      <Link href={`/dashboard/matters/${doc.matter_id}`} className="text-sm text-[#E4E4E7] hover:text-[#F97316] transition-colors underline-offset-4 hover:underline line-clamp-1 max-w-[200px]">
-                        {(doc.matters as any)?.title || 'Unknown Matter'}
+                      <Link href={`/dashboard/matters/${doc.matter_id}`} className="text-[13px] text-[#E4E4E7] hover:text-[#F97316] transition-colors underline-offset-4 hover:underline line-clamp-1 max-w-[200px]">
+                        {(doc.matters as any)?.title || 'Unknown Case'}
                       </Link>
                     </td>
                     <td className="p-4">
-                      <span className="text-sm text-[#A1A1AA]">
+                      <span className="text-[13px] text-[#A1A1AA]">
                         {(doc.size / 1024 / 1024).toFixed(2)} MB
                       </span>
                     </td>
@@ -102,7 +105,7 @@ export default async function DocumentsPage() {
                       </span>
                     </td>
                     <td className="p-4">
-                      <div className="text-sm text-[#E4E4E7]">
+                      <div className="text-[13px] text-[#E4E4E7]">
                         {format(new Date(doc.created_at), 'MMM d, yyyy')}
                       </div>
                       <div className="text-xs text-[#71717A] mt-0.5">

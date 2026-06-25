@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { logAuditAction } from '@/utils/audit';
 
 const MATTER_TYPES = [
   'Litigation',
@@ -31,7 +32,7 @@ const ANALYSIS_STAGES = [
   { id: 2, title: 'Identifying Parties', description: 'Finding individuals, organizations, and entities.' },
   { id: 3, title: 'Extracting Important Dates', description: 'Building a timeline of significant events.' },
   { id: 4, title: 'Detecting Legal References', description: 'Identifying clauses, sections, and citations.' },
-  { id: 5, title: 'Building Matter Context', description: 'Understanding relationships across documents.' },
+  { id: 5, title: 'Building Case Context', description: 'Understanding relationships across documents.' },
   { id: 6, title: 'Preparing AI Assistant', description: 'Creating a searchable knowledge base.' },
 ];
 
@@ -68,7 +69,7 @@ export default function OnboardingPage() {
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !matterId) {
-      if (!matterId) toast.error('Matter ID is missing. Please create a matter first.');
+      if (!matterId) toast.error('Matter ID is missing. Please create a case first.');
       return;
     }
 
@@ -108,7 +109,8 @@ export default function OnboardingPage() {
         // 1. Upload to Supabase Storage
         const fileExt = file.name.split('.').pop();
         const uuid = crypto.randomUUID();
-        const storagePath = `documents/${uuid}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+        const orgPath = organizationId || 'unknown-org';
+        const storagePath = `${orgPath}/${uuid}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
 
         const { data: storageData, error: storageError } = await supabase.storage
           .from('matter-documents')
@@ -138,6 +140,11 @@ export default function OnboardingPage() {
         clearInterval(progressInterval);
 
         if (dbError) throw dbError;
+
+        // Log document upload
+        if (organizationId) {
+          await logAuditAction(supabase, 'DOCUMENT_UPLOADED', organizationId, 'document', dbData.id, { filename: file.name });
+        }
 
         // 3. Mark as complete
         setUploadedFiles(current => 
@@ -187,7 +194,8 @@ export default function OnboardingPage() {
     for (const file of successfulFiles) {
       try {
         // Fire and forget to the FastAPI backend
-        fetch('http://localhost:8000/api/v1/process-document', {
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+        fetch(`${apiUrl}/api/v1/process-document`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ document_id: file.id })
@@ -227,6 +235,8 @@ export default function OnboardingPage() {
       
       if (data) {
         setOrganizationId(data.id);
+        
+        await logAuditAction(supabase, 'WORKSPACE_CREATED', data.id, 'organization', data.id, { name: workspaceName.trim() });
         toast.success('Workspace created successfully!');
         nextStep();
       }
@@ -274,12 +284,13 @@ export default function OnboardingPage() {
 
       if (data) {
         setMatterId(data.id);
-        toast.success('Matter created successfully!');
+        await logAuditAction(supabase, 'MATTER_CREATED', organizationId, 'matter', data.id, { title: matterName.trim() });
+        toast.success('Case created successfully!');
         nextStep(); // Advance to upload step
       }
-    } catch (error) {
-      console.error('Error creating matter:', error);
-      toast.error('Unable to create matter');
+    } catch (error: any) {
+      console.error('Error creating matter:', JSON.stringify(error, null, 2));
+      toast.error(`Error: ${error?.message || error?.details || 'Unable to create matter'}`);
     } finally {
       setIsCreatingMatter(false);
     }
@@ -300,37 +311,51 @@ export default function OnboardingPage() {
         .select('status')
         .eq('matter_id', matterId);
         
-      if (docs && docs.length > 0) {
-        const stillProcessing = docs.some(d => d.status === 'processing' || d.status === 'uploaded');
+      if (!docs || docs.length === 0) {
+        // No documents uploaded, skip summary generation
+        router.push(`/dashboard/matters/${matterId}`);
+        return;
+      }
         
-        if (stillProcessing) {
-          // If still processing, wait 3 seconds and check again (up to 30 times = 90 seconds)
-          if (retryCount < 30) {
-            console.log(`Documents still processing, waiting... (${retryCount + 1}/30)`);
-            setTimeout(() => goToAISummary(retryCount + 1), 3000);
-            return;
-          } else {
-            throw new Error('Timed out waiting for document processing to finish.');
-          }
+      const stillProcessing = docs.some(d => d.status === 'processing' || d.status === 'uploaded');
+      
+      if (stillProcessing) {
+        // If still processing, wait 3 seconds and check again (up to 30 times = 90 seconds)
+        if (retryCount < 30) {
+          console.log(`Documents still processing, waiting... (${retryCount + 1}/30)`);
+          setTimeout(() => goToAISummary(retryCount + 1), 3000);
+          return;
+        } else {
+          throw new Error('Timed out waiting for document processing to finish.');
         }
       }
 
       // 2. All documents are processed (or failed). Now we can safely generate the summary!
       console.log('Documents finished processing. Generating summary...');
-      const res = await fetch('http://localhost:8000/api/v1/generate-summary', {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      const res = await fetch(`${apiUrl}/api/v1/generate-summary`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ matter_id: matterId })
       });
       
       if (!res.ok) {
-        throw new Error('Failed to generate summary from backend');
+        let errorMsg = 'Failed to generate summary from backend';
+        try {
+          const errData = await res.json();
+          if (errData.detail) errorMsg = errData.detail;
+        } catch (_) {}
+        throw new Error(errorMsg);
       }
       
       router.push(`/dashboard/matters/${matterId}`);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      toast.error('AI Processing timed out or failed. Some features may be missing.');
+      if (e.message && (e.message.includes('No documents found') || e.message.includes('No processed text chunks found'))) {
+        toast.error('No documents could be analyzed. Summary was skipped.');
+      } else {
+        toast.error('AI Processing timed out or failed. Some features may be missing.');
+      }
       // Fallback: still send them to the dashboard so they aren't stuck
       router.push(`/dashboard/matters/${matterId}`);
     }
@@ -428,7 +453,7 @@ export default function OnboardingPage() {
         </div>
       )}
 
-      {/* STEP 2: Create First Matter */}
+      {/* STEP 2: Create First Case */}
       {step === 2 && (
         <div className="flex flex-col-reverse lg:flex-row h-[100dvh] w-screen overflow-hidden bg-[#000000] text-[#FFFFFF] selection:bg-[#F97316]/30 selection:text-white">
           {/* Left Panel: Form */}
@@ -437,14 +462,14 @@ export default function OnboardingPage() {
               
               <div className="mb-8">
                 <div className="text-xs font-semibold tracking-widest text-[#F97316] uppercase mb-3">Step 2 of 4</div>
-                <h1 className="text-3xl font-semibold tracking-tight text-[#FFFFFF] mb-2">Create Your First Matter</h1>
-                <p className="text-[#A1A1AA] text-sm">Every document, conversation, timeline, and insight in Specter starts with a matter.</p>
+                <h1 className="text-3xl font-semibold tracking-tight text-[#FFFFFF] mb-2">Create Your First Case</h1>
+                <p className="text-[#A1A1AA] text-sm">Every document, conversation, timeline, and insight in Specter starts with a case.</p>
               </div>
 
               <div className="space-y-8">
-                {/* Field 1: Matter Name */}
+                {/* Field 1: Case Name */}
                 <div className="space-y-3">
-                  <Label className="text-sm font-medium text-[#FFFFFF]" htmlFor="matter-name">Matter Name</Label>
+                  <Label className="text-sm font-medium text-[#FFFFFF]" htmlFor="matter-name">Case Name</Label>
                   <Input 
                     id="matter-name"
                     value={matterName}
@@ -472,9 +497,9 @@ export default function OnboardingPage() {
                   </p>
                 </div>
 
-                {/* Field 3: Matter Type */}
+                {/* Field 3: Case Type */}
                 <div className="space-y-3">
-                  <Label className="text-sm font-medium text-[#FFFFFF]">Matter Type</Label>
+                  <Label className="text-sm font-medium text-[#FFFFFF]">Case Type</Label>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                     {MATTER_TYPES.map((type) => (
                       <div
@@ -492,9 +517,9 @@ export default function OnboardingPage() {
                   </div>
                 </div>
 
-                {/* Field 4: Matter Description */}
+                {/* Field 4: Case Description */}
                 <div className="space-y-3 pb-8">
-                  <Label className="text-sm font-medium text-[#FFFFFF]" htmlFor="description">Matter Description <span className="text-[#52525B] font-normal">(Optional)</span></Label>
+                  <Label className="text-sm font-medium text-[#FFFFFF]" htmlFor="description">Case Description <span className="text-[#52525B] font-normal">(Optional)</span></Label>
                   <Textarea 
                     id="description"
                     value={description}
@@ -523,7 +548,7 @@ export default function OnboardingPage() {
                 <div className="flex items-start justify-between mb-8">
                   <div>
                     <h3 className="text-xl font-semibold text-white mb-1">
-                      {matterName || 'Untitled Matter'}
+                      {matterName || 'Untitled Case'}
                     </h3>
                     <p className="text-sm text-[#A1A1AA]">
                       {clientName || 'No Client Assigned'}
@@ -696,7 +721,7 @@ export default function OnboardingPage() {
               {analysisStep <= 6 ? (
                 <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
                   <div className="mb-12">
-                    <h1 className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#FFFFFF] mb-3">Analyzing Your Matter</h1>
+                    <h1 className="text-3xl lg:text-4xl font-semibold tracking-tight text-[#FFFFFF] mb-3">Analyzing Your Case</h1>
                     <p className="text-[#A1A1AA] text-base">Specter is building context from your legal documents.</p>
                   </div>
 
@@ -766,7 +791,7 @@ export default function OnboardingPage() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                   </div>
-                  <h1 className="text-4xl font-semibold tracking-tight text-[#FFFFFF] mb-4">Matter Analysis Complete</h1>
+                  <h1 className="text-4xl font-semibold tracking-tight text-[#FFFFFF] mb-4">Case Analysis Complete</h1>
                   <p className="text-[#A1A1AA] text-lg mb-10 leading-relaxed">
                     Specter has successfully mapped your documents into a searchable knowledge base.
                   </p>

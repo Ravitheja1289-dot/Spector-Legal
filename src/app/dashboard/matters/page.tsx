@@ -7,7 +7,7 @@ import DeleteMatterButton from '@/components/dashboard/DeleteMatterButton';
 import { deleteMatter } from './actions';
 
 export const metadata = {
-  title: 'Matters | Specter Legal OS',
+  title: 'Cases | Specter Legal OS',
 };
 
 export default async function MattersPage() {
@@ -23,9 +23,9 @@ export default async function MattersPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-white flex items-center gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-3">
             <Briefcase className="w-8 h-8 text-[#F97316]" />
-            Active Matters
+            Active Cases
           </h1>
           <p className="text-[#A1A1AA] mt-1">Manage and track your open cases and legal projects.</p>
         </div>
@@ -34,7 +34,7 @@ export default async function MattersPage() {
           className="flex items-center gap-2 px-4 py-2.5 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)]"
         >
           <Plus className="w-4 h-4" />
-          New Matter
+          New Case
         </Link>
       </div>
 
@@ -46,10 +46,10 @@ export default async function MattersPage() {
             <input 
               type="text" 
               placeholder="Search matters by title or client..." 
-              className="w-full bg-[#18181B] border border-[#27272A] text-white text-sm rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-[#F97316]/50 focus:ring-1 focus:ring-[#F97316]/50 transition-all placeholder-[#71717A]"
+              className="w-full bg-[#18181B] border border-[#27272A] text-white text-[13px] rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-[#F97316]/50 focus:ring-1 focus:ring-[#F97316]/50 transition-all placeholder-[#71717A]"
             />
           </div>
-          <button className="flex items-center gap-2 px-4 py-2.5 bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-white rounded-lg font-medium transition-colors text-sm">
+          <button className="flex items-center gap-2 px-4 py-2.5 bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-white rounded-lg font-medium transition-colors text-[13px]">
             <Filter className="w-4 h-4" />
             Filters
           </button>
@@ -79,7 +79,7 @@ export default async function MattersPage() {
                       <div className="text-xs text-[#71717A] mt-1 line-clamp-1">{matter.description || 'No description provided'}</div>
                     </td>
                     <td className="p-4">
-                      <div className="flex items-center gap-2 text-sm text-[#E4E4E7]">
+                      <div className="flex items-center gap-2 text-[13px] text-[#E4E4E7]">
                         <Users className="w-4 h-4 text-[#A1A1AA]" />
                         {matter.client_name || 'N/A'}
                       </div>
@@ -90,13 +90,13 @@ export default async function MattersPage() {
                       </span>
                     </td>
                     <td className="p-4">
-                      <div className="flex items-center gap-2 text-sm text-[#A1A1AA]">
+                      <div className="flex items-center gap-2 text-[13px] text-[#A1A1AA]">
                         <FileText className="w-4 h-4" />
                         {matter.documents?.[0]?.count || 0} Files
                       </div>
                     </td>
                     <td className="p-4">
-                      <div className="text-sm text-[#E4E4E7]">
+                      <div className="text-[13px] text-[#E4E4E7]">
                         {format(new Date(matter.created_at), 'MMM d, yyyy')}
                       </div>
                       <div className="text-xs text-[#71717A] flex items-center gap-1 mt-0.5">
@@ -112,7 +112,7 @@ export default async function MattersPage() {
               ) : (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-[#A1A1AA]">
-                    No matters found. Create one to get started.
+                    No cases found. Create one to get started.
                   </td>
                 </tr>
               )}

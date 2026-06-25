@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     You are an expert legal AI assistant named Specter.
     A user has uploaded documents for a new legal matter.
     
-    Matter Details:
+    Case Details:
     Name: ${matterName || 'Untitled Matter'}
     Client: ${clientName || 'Unknown Client'}
     Type: ${matterType || 'General Practice'}

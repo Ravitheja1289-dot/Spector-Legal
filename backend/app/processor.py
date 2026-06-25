@@ -5,7 +5,7 @@ from .extraction import extract_text
 from .chunking import chunk_document
 from .embeddings import generate_embedding
 
-load_dotenv(dotenv_path='../.env.local')
+load_dotenv(dotenv_path='../.env.local', override=True)
 
 url = os.environ.get("PUBLIC_SUPABASE_URL") or os.environ.get("NEXT_PUBLIC_SUPABASE_URL")
 key = os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")

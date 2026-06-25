@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, ChevronRight, FileText, Download, Save, Edit3, Loader2, PenTool, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
+import { toast } from 'sonner';
 
 export default function TemplateWizard({ template, matters }: { template: any, matters: any[] }) {
   const router = useRouter();
@@ -28,7 +29,8 @@ export default function TemplateWizard({ template, matters }: { template: any, m
     setIsGenerating(true);
     setGeneratedDraft('');
     try {
-      const res = await fetch('http://localhost:8000/api/v1/generate-document', {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      const res = await fetch(`${apiUrl}/api/v1/generate-document`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -44,7 +46,7 @@ export default function TemplateWizard({ template, matters }: { template: any, m
       setGeneratedDraft(data.draft);
     } catch (error) {
       console.error(error);
-      alert('Error generating document. Please check the backend connection.');
+      toast.error('Error generating document. Please check the backend connection.');
     } finally {
       setIsGenerating(false);
     }
@@ -70,7 +72,7 @@ export default function TemplateWizard({ template, matters }: { template: any, m
 
   const saveToMatter = async () => {
     if (!selectedMatter) {
-      alert('Please select a matter first.');
+      toast.error('Please select a matter first.');
       return;
     }
     setIsSaving(true);
@@ -96,11 +98,11 @@ export default function TemplateWizard({ template, matters }: { template: any, m
 
       if (dbError) throw dbError;
 
-      alert('Document saved to matter successfully!');
+      toast.success('Document saved to matter successfully!');
       router.push(`/dashboard/matters/${selectedMatter}`);
     } catch (error) {
       console.error(error);
-      alert('Failed to save document.');
+      toast.error('Failed to save document.');
     } finally {
       setIsSaving(false);
     }
@@ -121,23 +123,23 @@ export default function TemplateWizard({ template, matters }: { template: any, m
 
   return (
     <div className="flex flex-col h-[calc(100vh-4rem)] animate-in fade-in duration-500 pb-10">
-      <div className="mb-4 flex items-center justify-between print:hidden">
+      <div className="mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
         <div className="flex items-center gap-4">
-          <Link href="/dashboard/document-studio" className="p-2 bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] rounded-lg text-[#A1A1AA] hover:text-white transition-colors">
+          <Link href="/dashboard/document-studio" className="p-2 bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] rounded-lg text-[#A1A1AA] hover:text-white transition-colors shrink-0">
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
-            <h1 className="text-xl font-semibold text-white tracking-tight">{template.name}</h1>
+            <h1 className="text-xl font-semibold text-white tracking-tight truncate">{template.name}</h1>
             <p className="text-[#A1A1AA] text-xs uppercase tracking-wider font-medium">{template.category || 'Template Generator'}</p>
           </div>
         </div>
         
         {/* Actions Header */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 overflow-x-auto pb-2 md:pb-0">
           <select 
             value={selectedMatter} 
             onChange={(e) => setSelectedMatter(e.target.value)}
-            className="bg-[#18181B] border border-[#27272A] text-sm text-[#E4E4E7] rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#F97316]/50"
+            className="bg-[#18181B] border border-[#27272A] text-sm text-[#E4E4E7] rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#F97316]/50 shrink-0"
           >
             <option value="">Save To Matter...</option>
             {matters.map((m: any) => (
@@ -147,30 +149,30 @@ export default function TemplateWizard({ template, matters }: { template: any, m
           <button 
             onClick={saveToMatter}
             disabled={isSaving || !selectedMatter}
-            className="px-4 py-2.5 bg-blue-500 hover:bg-blue-600 disabled:bg-blue-500/50 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2 shadow-sm"
+            className="px-4 py-2.5 bg-blue-500 hover:bg-blue-600 disabled:bg-blue-500/50 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2 shadow-sm shrink-0"
           >
             {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save
           </button>
-          <div className="w-px h-6 bg-[#27272A] mx-1"></div>
+          <div className="w-px h-6 bg-[#27272A] mx-1 shrink-0 hidden md:block"></div>
           <button 
             onClick={exportDocx}
-            className="px-4 py-2.5 bg-[#18181B] border border-[#27272A] text-[#E4E4E7] hover:bg-[#27272A] rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+            className="px-4 py-2.5 bg-[#18181B] border border-[#27272A] text-[#E4E4E7] hover:bg-[#27272A] rounded-lg text-sm font-medium transition-colors flex items-center gap-2 shrink-0"
           >
             <Download className="w-4 h-4" /> DOCX
           </button>
           <button 
             onClick={exportPdf}
-            className="px-4 py-2.5 bg-[#18181B] border border-[#27272A] text-[#E4E4E7] hover:bg-[#27272A] rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+            className="px-4 py-2.5 bg-[#18181B] border border-[#27272A] text-[#E4E4E7] hover:bg-[#27272A] rounded-lg text-sm font-medium transition-colors flex items-center gap-2 shrink-0"
           >
             <FileText className="w-4 h-4" /> PDF
           </button>
         </div>
       </div>
 
-      <div className="flex flex-1 gap-6 overflow-hidden">
+      <div className="flex flex-col lg:flex-row flex-1 gap-6 overflow-hidden">
         
         {/* LEFT PANEL: Form */}
-        <div className="w-full lg:w-5/12 bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl flex flex-col overflow-hidden shadow-xl print:hidden shrink-0">
+        <div className="w-full lg:w-5/12 h-full bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl flex flex-col overflow-hidden shadow-xl print:hidden shrink-0">
           <div className="p-4 border-b border-[#1F1F1F] bg-[#050505]">
             <h2 className="text-sm font-semibold text-white flex items-center gap-2 uppercase tracking-wide">
               <PenTool className="w-4 h-4 text-[#F97316]" />

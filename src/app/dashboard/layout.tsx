@@ -31,7 +31,7 @@ export default async function DashboardLayout({
       <Sidebar userName={userName} initials={initials} />
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto bg-[#000000]">
+      <main className="flex-1 overflow-y-auto bg-[#000000] pt-14 md:pt-0">
         <div className="max-w-7xl mx-auto p-8">
           {children}
         </div>

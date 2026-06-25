@@ -5,15 +5,19 @@ import { notFound } from 'next/navigation';
 import { 
   ArrowLeft, Briefcase, FileText, Calendar, 
   ShieldAlert, BookOpen, MessageSquare, Clock, Users,
-  CheckCircle2, AlertTriangle, FileWarning, HelpCircle, ExternalLink
+  CheckCircle2, AlertTriangle, FileWarning, HelpCircle, ExternalLink, ChevronDown
 } from 'lucide-react';
 import { format } from 'date-fns';
 import DeleteDocumentButton from '@/components/dashboard/DeleteDocumentButton';
+import EditableFilename from '@/components/dashboard/EditableFilename';
+import Notepad from '@/components/dashboard/Notepad';
+import CollapsibleCard from '@/components/dashboard/CollapsibleCard';
+import DocumentPreviewModal from '@/components/dashboard/DocumentPreviewModal';
 import { deleteDocument } from '@/app/dashboard/documents/actions';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return { title: `Matter Details | Specter Legal OS` };
+  return { title: `Case Details | Specter Legal OS` };
 }
 
 export default async function MatterDetailsPage({ params }: { params: Promise<{ id: string }> }) {
@@ -21,7 +25,7 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 
-  // Fetch Matter details
+  // Fetch Case details
   const { data: matter, error: matterError } = await supabase
     .from('matters')
     .select('*')
@@ -37,11 +41,11 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
           {JSON.stringify(matterError || { message: 'Matter is null' }, null, 2)}
         </pre>
         <div className="mt-6 text-[#71717A] text-xs">
-          Matter ID: {id}<br/>
+          Case ID: {id}<br/>
           Current User ID: {(await supabase.auth.getUser()).data.user?.id || 'Not logged in'}
         </div>
         <Link href="/dashboard/matters" className="mt-6 inline-block px-4 py-2 bg-[#F97316] text-white rounded-lg font-medium">
-          Return to Matters
+          Return to Cases
         </Link>
       </div>
     );
@@ -65,27 +69,23 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
     <div className="space-y-6 animate-in fade-in duration-500 pb-20">
       {/* Header */}
       <div className="flex flex-col gap-4">
-        <Link href="/dashboard/matters" className="inline-flex items-center gap-2 text-sm text-[#A1A1AA] hover:text-white transition-colors w-fit">
-          <ArrowLeft className="w-4 h-4" /> Back to Matters
+        <Link href="/dashboard/matters" className="inline-flex items-center gap-2 text-[13px] text-[#F97316] hover:text-[#F97316]/80 transition-colors w-fit mb-4">
+          <ArrowLeft className="w-4 h-4" /> Back to Cases
         </Link>
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <span className="px-2.5 py-1 bg-[#1F1F1F] text-[#E4E4E7] text-xs font-semibold rounded-md border border-[#333333]">
+            <h1 className="text-2xl font-semibold tracking-tight text-white mb-2">{matter.title}</h1>
+            <div className="flex items-center gap-3 mb-3">
+              <span className="px-2.5 py-1 bg-[#F97316]/10 text-[#F97316] text-xs font-semibold rounded-md border border-[#F97316]/20">
                 {matter.matter_type || 'General'}
               </span>
-              <span className="text-[#A1A1AA] text-sm flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" /> 
-                Opened {format(new Date(matter.created_at), 'MMMM d, yyyy')}
-              </span>
             </div>
-            <h1 className="text-3xl font-semibold tracking-tight text-white mb-2">{matter.title}</h1>
             <p className="text-[#A1A1AA] text-lg max-w-3xl leading-relaxed">{matter.description}</p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Main Content Column */}
         <div className="lg:col-span-2 space-y-6">
           
@@ -105,31 +105,27 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
           )}
 
           {/* Legal References */}
-          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-xl">
-            <div className="p-4 border-b border-[#1F1F1F] bg-[#050505] flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-blue-400" />
-              <h2 className="text-lg font-semibold text-white">Legal References</h2>
-            </div>
+          <CollapsibleCard title="Legal References" icon={<BookOpen className="w-5 h-5 text-blue-400" />} defaultOpen={false}>
             <div className="p-5 space-y-3">
               {summary?.legal_references && summary.legal_references.length > 0 ? (
                 summary.legal_references.map((ref: string, i: number) => (
                   <div key={i} className="flex gap-3 items-start bg-[#18181B] border border-[#27272A] p-3 rounded-lg">
                     <FileWarning className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                    <p className="text-sm text-[#E4E4E7]">{ref}</p>
+                    <p className="text-[13px] text-[#E4E4E7]">{ref}</p>
                   </div>
                 ))
               ) : (
-                <p className="text-[#A1A1AA] text-sm">No key legal references found.</p>
+                <p className="text-[#A1A1AA] text-[13px]">No key legal references found.</p>
               )}
             </div>
-          </section>
+          </CollapsibleCard>
 
           {/* Documents Table */}
           <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-xl">
             <div className="p-4 border-b border-[#1F1F1F] bg-[#050505] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-[#F97316]" />
-                <h2 className="text-lg font-semibold text-white">Matter Documents</h2>
+                <h2 className="text-lg font-semibold text-white">Case Documents</h2>
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-xs font-semibold bg-[#1F1F1F] text-[#A1A1AA] px-2.5 py-1 rounded-full border border-[#333333]">
@@ -145,17 +141,29 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
             </div>
             <div className="divide-y divide-[#1F1F1F]">
               {documents && documents.length > 0 ? (
-                documents.map((doc) => (
-                  <div key={doc.id} className="p-4 flex items-center justify-between hover:bg-[#FFFFFF]/5 transition-colors">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-lg bg-[#1F1F1F] border border-[#333333] flex items-center justify-center shrink-0">
-                        <FileText className="w-5 h-5 text-[#E4E4E7]" />
+                documents.map((doc) => {
+                  const docUrl = supabase.storage.from('matter-documents').getPublicUrl(doc.storage_path).data.publicUrl;
+                  return (
+                  <div key={doc.id} className="p-4 flex items-center justify-between hover:bg-[#FFFFFF]/5 transition-colors group cursor-pointer">
+                    <Link 
+                      href={`?previewUrl=${encodeURIComponent(docUrl)}&previewName=${encodeURIComponent(doc.filename)}`}
+                      className="flex items-center gap-4 flex-1"
+                      scroll={false}
+                    >
+                      <div className="w-10 h-10 rounded-lg bg-[#1F1F1F] border border-[#333333] flex items-center justify-center shrink-0 group-hover:border-[#F97316]/50 transition-colors">
+                        <FileText className="w-5 h-5 text-[#E4E4E7] group-hover:text-[#F97316] transition-colors" />
                       </div>
                       <div>
-                        <h4 className="text-sm font-medium text-white">{doc.filename}</h4>
+                        <div>
+                          <EditableFilename 
+                            documentId={doc.id}
+                            initialFilename={doc.filename}
+                            textClassName="text-[13px] font-medium text-white truncate block max-w-[250px] group-hover:text-[#F97316] transition-colors"
+                          />
+                        </div>
                         <p className="text-xs text-[#A1A1AA] mt-0.5">Uploaded {format(new Date(doc.created_at), 'MMM d, yyyy')}</p>
                       </div>
-                    </div>
+                    </Link>
                     <div className="flex items-center gap-4">
                       <span className={`text-xs px-2.5 py-1 rounded-md font-medium border ${
                         doc.status === 'processed' ? 'bg-green-500/10 text-green-500 border-green-500/20' : 
@@ -183,75 +191,64 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
                       />
                     </div>
                   </div>
-                ))
+                )})
               ) : (
                 <div className="p-8 text-center text-[#A1A1AA]">No documents uploaded to this matter.</div>
               )}
             </div>
           </section>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+            {/* Client Info */}
+            <CollapsibleCard title="Client Information" icon={<Users className="w-4 h-4 text-[#A1A1AA]" />}>
+              <div className="p-5">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-12 h-12 rounded-full bg-[#1F1F1F] border border-[#333333] flex items-center justify-center text-lg font-bold text-white uppercase">
+                    {matter.client_name ? matter.client_name.substring(0, 2) : '??'}
+                  </div>
+                  <div>
+                    <h3 className="text-white font-medium">{matter.client_name || 'Unassigned'}</h3>
+                    <p className="text-[13px] text-[#A1A1AA]">Client</p>
+                  </div>
+                </div>
+              </div>
+            </CollapsibleCard>
+
+            {/* Timeline */}
+            <CollapsibleCard title="Important Dates" icon={<Calendar className="w-4 h-4 text-[#F97316]" />}>
+              <div className="p-5">
+                {summary?.important_dates && summary.important_dates.length > 0 ? (
+                  <div className="space-y-5 relative before:absolute before:inset-0 before:ml-2 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-[#333333] before:to-transparent">
+                    {summary.important_dates.map((dateEvent: string, i: number) => {
+                      const parts = dateEvent.split(':');
+                      const date = parts.length > 1 ? parts[0].trim() : '';
+                      const event = parts.length > 1 ? parts.slice(1).join(':').trim() : dateEvent;
+                      
+                      return (
+                        <div key={i} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                          <div className="flex items-center justify-center w-4 h-4 rounded-full border-2 border-[#0A0A0A] bg-[#F97316] shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10"></div>
+                          <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] bg-[#18181B] border border-[#27272A] p-3 rounded-lg shadow">
+                            {date && <span className="font-semibold text-[#F97316] text-xs uppercase tracking-wide block mb-1">{date}</span>}
+                            <p className="text-[13px] text-[#E4E4E7]">{event}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-[#A1A1AA] text-[13px] text-center py-4">No critical timeline events extracted.</p>
+                )}
+              </div>
+            </CollapsibleCard>
+          </div>
+
         </div>
 
         {/* Sidebar Column */}
         <div className="space-y-6">
-          
-          {/* Client Info */}
-          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
-            <div className="p-4 border-b border-[#1F1F1F] bg-[#050505]">
-              <h2 className="text-base font-semibold text-white flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#A1A1AA]" />
-                Client Information
-              </h2>
-            </div>
-            <div className="p-5">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 rounded-full bg-[#1F1F1F] border border-[#333333] flex items-center justify-center text-lg font-bold text-white uppercase">
-                  {matter.client_name ? matter.client_name.substring(0, 2) : '??'}
-                </div>
-                <div>
-                  <h3 className="text-white font-medium">{matter.client_name || 'Unassigned'}</h3>
-                  <p className="text-sm text-[#A1A1AA]">Client</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Timeline */}
-          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
-            <div className="p-4 border-b border-[#1F1F1F] bg-[#050505]">
-              <h2 className="text-base font-semibold text-white flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#F97316]" />
-                Important Dates
-              </h2>
-            </div>
-            <div className="p-5">
-              {summary?.important_dates && summary.important_dates.length > 0 ? (
-                <div className="space-y-5 relative before:absolute before:inset-0 before:ml-2 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-[#333333] before:to-transparent">
-                  {summary.important_dates.map((dateEvent: string, i: number) => {
-                    // Simple parser for "YYYY-MM-DD: Event" or similar
-                    const parts = dateEvent.split(':');
-                    const date = parts.length > 1 ? parts[0].trim() : '';
-                    const event = parts.length > 1 ? parts.slice(1).join(':').trim() : dateEvent;
-                    
-                    return (
-                      <div key={i} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-                        <div className="flex items-center justify-center w-4 h-4 rounded-full border-2 border-[#0A0A0A] bg-[#F97316] shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10"></div>
-                        <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] bg-[#18181B] border border-[#27272A] p-3 rounded-lg shadow">
-                          {date && <span className="font-semibold text-[#F97316] text-xs uppercase tracking-wide block mb-1">{date}</span>}
-                          <p className="text-sm text-[#E4E4E7]">{event}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-[#A1A1AA] text-sm text-center py-4">No critical timeline events extracted.</p>
-              )}
-            </div>
-          </section>
-
-
-
+          <div className="sticky top-6 h-[calc(100vh-120px)]">
+            <Notepad matterId={id} />
+          </div>
         </div>
       </div>
 
@@ -278,10 +275,11 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
               ))}
             </div>
           ) : (
-            <p className="text-[#A1A1AA] text-sm text-center py-4">No suggested questions available.</p>
+            <p className="text-[#A1A1AA] text-[13px] text-center py-4">No suggested questions available.</p>
           )}
         </div>
       </section>
+      <DocumentPreviewModal />
     </div>
   );
 }

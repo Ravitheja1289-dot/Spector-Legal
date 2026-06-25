@@ -38,3 +38,24 @@ export async function deleteDocument(id: string, storagePath: string) {
   revalidatePath('/dashboard/documents');
   revalidatePath('/dashboard/matters/[id]', 'page');
 }
+
+export async function renameDocument(id: string, newFilename: string) {
+  const supabaseAdmin = createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SECRET_KEY!
+  );
+
+  const { error: dbError } = await supabaseAdmin
+    .from('documents')
+    .update({ filename: newFilename })
+    .eq('id', id);
+
+  if (dbError) {
+    console.error('Failed to rename document:', dbError);
+    throw new Error('Failed to rename document');
+  }
+
+  revalidatePath('/dashboard/documents');
+  revalidatePath('/dashboard/matters/[id]', 'page');
+  revalidatePath('/dashboard', 'page');
+}

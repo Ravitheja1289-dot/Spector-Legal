@@ -14,7 +14,7 @@ export default async function UploadDocumentPage() {
   // Fetch available matters for the dropdown
   const { data: matters } = await supabase
     .from('matters')
-    .select('id, title')
+    .select('id, title, client_name, matter_type, organization_id')
     .order('created_at', { ascending: false });
 
   return (

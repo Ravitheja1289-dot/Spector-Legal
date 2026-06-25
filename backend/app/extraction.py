@@ -6,7 +6,7 @@ import concurrent.futures
 import google.generativeai as genai
 from dotenv import load_dotenv
 
-load_dotenv(dotenv_path='../.env.local')
+load_dotenv(dotenv_path='../.env.local', override=True)
 
 # Initialize Gemini for OCR
 api_key = os.environ.get("GEMINI_API_KEY")

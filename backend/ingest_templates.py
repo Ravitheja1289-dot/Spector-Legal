@@ -14,7 +14,7 @@ except ImportError:
     sys.path.append(os.path.dirname(os.path.abspath(__file__)))
     from app.extraction import extract_text
 
-load_dotenv(dotenv_path='../.env.local')
+load_dotenv(dotenv_path='../.env.local', override=True)
 
 api_key = os.environ.get("GEMINI_API_KEY")
 if api_key:

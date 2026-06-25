@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { createClient } from '@/utils/supabase/server';
 import { FileText, Briefcase, Plus, Upload, Clock, AlertCircle, Users, ExternalLink } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import EditableFilename from '@/components/dashboard/EditableFilename';
 
 export default async function DashboardHome() {
   const cookieStore = await cookies();
@@ -37,22 +38,22 @@ export default async function DashboardHome() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-white">Good evening, {user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'User'}.</h1>
-          <p className="text-[#A1A1AA] text-sm mt-1">You have {matters?.length || 0} active matters requiring attention.</p>
+          <p className="text-[#A1A1AA] text-[13px] mt-1">You have {matters?.length || 0} active cases requiring attention.</p>
         </div>
         <div className="flex gap-3">
           <Link 
             href="/dashboard/documents/upload" 
-            className="flex items-center gap-2 px-3 py-2 bg-[#1F1F1F] hover:bg-[#27272A] text-white rounded-lg text-sm font-medium transition-colors border border-[#333333]"
+            className="flex items-center gap-2 px-3 py-2 bg-[#1F1F1F] hover:bg-[#27272A] text-white rounded-lg text-[13px] font-medium transition-colors border border-[#333333]"
           >
             <Upload className="w-4 h-4" />
             Upload Document
           </Link>
           <Link 
             href="/onboarding" 
-            className="flex items-center gap-2 px-3 py-2 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-sm font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)]"
+            className="flex items-center gap-2 px-3 py-2 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-[13px] font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)]"
           >
             <Plus className="w-4 h-4" />
-            New Matter
+            New Case
           </Link>
         </div>
       </div>
@@ -60,12 +61,12 @@ export default async function DashboardHome() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Main Column */}
         <div className="lg:col-span-2 space-y-5">
-          {/* Active Matters */}
+          {/* Active Cases */}
           <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
             <div className="p-4 border-b border-[#1F1F1F] flex justify-between items-center bg-[#050505]">
               <h2 className="text-[15px] font-semibold text-white flex items-center gap-2">
                 <Briefcase className="w-4 h-4 text-[#F97316]" />
-                Active Matters
+                Active Cases
               </h2>
               <Link href="/dashboard/matters" className="text-[13px] text-[#F97316] hover:text-[#EA580C] font-medium">View all</Link>
             </div>
@@ -86,7 +87,7 @@ export default async function DashboardHome() {
                   </Link>
                 ))
               ) : (
-                <div className="p-8 text-center text-[#A1A1AA]">No active matters found.</div>
+                <div className="p-8 text-center text-[#A1A1AA]">No active cases found.</div>
               )}
             </div>
           </section>
@@ -108,9 +109,13 @@ export default async function DashboardHome() {
                       <div className="w-8 h-8 rounded-lg bg-[#1F1F1F] flex items-center justify-center shrink-0 border border-[#333333]">
                         <FileText className="w-4 h-4 text-[#A1A1AA]" />
                       </div>
-                      <div className="truncate">
-                        <h3 className="text-white text-[13px] font-medium truncate">{doc.filename}</h3>
-                        <p className="text-[11px] text-[#A1A1AA] truncate">{(doc.matters as any)?.title || 'Unknown Matter'}</p>
+                      <div className="truncate flex flex-col">
+                        <EditableFilename 
+                          documentId={doc.id}
+                          initialFilename={doc.filename}
+                          textClassName="text-white text-[14px] font-medium truncate"
+                        />
+                        <p className="text-[12px] text-[#A1A1AA] truncate">{(doc.matters as any)?.title || 'Unknown Case'}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
@@ -169,7 +174,7 @@ export default async function DashboardHome() {
                   </div>
                 ))
               ) : (
-                <div className="text-center text-[#A1A1AA] text-sm py-4">No recent insights generated.</div>
+                <div className="text-center text-[#A1A1AA] text-[13px] py-4">No recent insights generated.</div>
               )}
             </div>
           </section>
