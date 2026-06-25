@@ -2,12 +2,16 @@
 
 import { CreditCard, Download, CheckCircle2 } from 'lucide-react';
 
-export default function BillingSettings() {
-  const invoices = [
-    { id: 'INV-2023-010', date: 'Oct 01, 2023', amount: '$499.00', status: 'Paid' },
-    { id: 'INV-2023-009', date: 'Sep 01, 2023', amount: '$499.00', status: 'Paid' },
-    { id: 'INV-2023-008', date: 'Aug 01, 2023', amount: '$499.00', status: 'Paid' },
-  ];
+export default function BillingSettings({ initialData }: { initialData?: any }) {
+  const organization = initialData?.organization || {};
+  const currentPlan = organization.tier || 'Free';
+  const planDetails = {
+    'Free': { price: '$0', desc: 'Up to 4 documents and 25 MB storage.' },
+    'Pro': { price: '$99', desc: 'Advanced features and priority support.' },
+    'Enterprise Firm': { price: '$499', desc: 'Unlimited cases, full AI Document Studio access.' }
+  };
+  const planInfo = planDetails[currentPlan as keyof typeof planDetails] || planDetails['Free'];
+  const invoices: any[] = [];
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -30,14 +34,14 @@ export default function BillingSettings() {
               <div className="inline-flex items-center px-2.5 py-1 rounded-full border border-[#F97316]/20 bg-[#F97316]/10 text-[#F97316] text-[11px] font-semibold uppercase tracking-wider mb-3">
                 Current Plan
               </div>
-              <h3 className="text-2xl font-bold text-white tracking-tight">Enterprise Firm</h3>
+              <h3 className="text-2xl font-bold text-white tracking-tight capitalize">{currentPlan} Plan</h3>
               <p className="text-[#A1A1AA] text-[13px] mt-1 max-w-md">
-                Unlimited cases, full AI Document Studio access, and priority support.
+                {planInfo.desc}
               </p>
             </div>
             <div className="text-left md:text-right">
-              <div className="text-3xl font-bold text-white tracking-tight">$499<span className="text-lg text-[#71717A] font-medium">/mo</span></div>
-              <p className="text-[#A1A1AA] text-[11px] mt-1">Renews on Nov 1, 2023</p>
+              <div className="text-3xl font-bold text-white tracking-tight">{planInfo.price}<span className="text-lg text-[#71717A] font-medium">/mo</span></div>
+              <p className="text-[#A1A1AA] text-[11px] mt-1">Current active subscription</p>
             </div>
           </div>
 
@@ -69,31 +73,37 @@ export default function BillingSettings() {
           <h3 className="text-[14px] font-semibold text-white">Billing History</h3>
         </div>
         <div className="divide-y divide-[#1F1F1F]">
-          {invoices.map((invoice) => (
-            <div key={invoice.id} className="p-4 px-6 flex items-center justify-between hover:bg-[#FFFFFF]/5 transition-colors">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-lg bg-[#1F1F1F] border border-[#333333] flex items-center justify-center text-[#A1A1AA]">
-                  <FileText className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-[13px] font-medium text-white">{invoice.date}</p>
-                  <p className="text-[11px] text-[#A1A1AA]">{invoice.id}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-6">
-                <div className="text-right hidden sm:block">
-                  <p className="text-[13px] font-medium text-white">{invoice.amount}</p>
-                  <div className="flex items-center justify-end gap-1 text-[11px] text-green-500">
-                    <CheckCircle2 className="w-3 h-3" />
-                    {invoice.status}
+          {invoices.length > 0 ? (
+            invoices.map((invoice) => (
+              <div key={invoice.id} className="p-4 px-6 flex items-center justify-between hover:bg-[#FFFFFF]/5 transition-colors">
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-[#1F1F1F] border border-[#333333] flex items-center justify-center text-[#A1A1AA]">
+                    <FileText className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-[13px] font-medium text-white">{invoice.date}</p>
+                    <p className="text-[11px] text-[#A1A1AA]">{invoice.id}</p>
                   </div>
                 </div>
-                <button className="p-2 text-[#A1A1AA] hover:text-white hover:bg-[#1F1F1F] rounded-md transition-colors" title="Download Invoice">
-                  <Download className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-6">
+                  <div className="text-right hidden sm:block">
+                    <p className="text-[13px] font-medium text-white">{invoice.amount}</p>
+                    <div className="flex items-center justify-end gap-1 text-[11px] text-green-500">
+                      <CheckCircle2 className="w-3 h-3" />
+                      {invoice.status}
+                    </div>
+                  </div>
+                  <button className="p-2 text-[#A1A1AA] hover:text-white hover:bg-[#1F1F1F] rounded-md transition-colors" title="Download Invoice">
+                    <Download className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
+            ))
+          ) : (
+            <div className="p-8 text-center text-[#A1A1AA] text-[13px]">
+              No past invoices available.
             </div>
-          ))}
+          )}
         </div>
         <div className="p-4 border-t border-[#1F1F1F] bg-[#050505] flex justify-center">
           <button className="text-[12px] font-medium text-[#F97316] hover:text-[#EA580C] transition-colors">

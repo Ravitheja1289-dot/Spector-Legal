@@ -9,7 +9,6 @@ import {
   Sparkles, 
   HardDrive, 
   Shield, 
-  Link as LinkIcon, 
   CreditCard,
   ChevronRight
 } from 'lucide-react';
@@ -21,7 +20,6 @@ import TemplatesSettings from './tabs/TemplatesSettings';
 import AIConfigSettings from './tabs/AIConfigSettings';
 import StorageSettings from './tabs/StorageSettings';
 import SecuritySettings from './tabs/SecuritySettings';
-import IntegrationsSettings from './tabs/IntegrationsSettings';
 import BillingSettings from './tabs/BillingSettings';
 
 const TABS = [
@@ -32,7 +30,6 @@ const TABS = [
   { id: 'ai-config', label: 'AI Configuration', icon: Sparkles, component: AIConfigSettings, description: 'Fine-tune AI models and drafting logic.' },
   { id: 'storage', label: 'Storage', icon: HardDrive, component: StorageSettings, description: 'Monitor document storage and uploads.' },
   { id: 'security', label: 'Security', icon: Shield, component: SecuritySettings, description: 'Manage passwords, sessions, and 2FA.' },
-  { id: 'integrations', label: 'Integrations', icon: LinkIcon, component: IntegrationsSettings, description: 'Connect Google Drive, Calendar, etc.' },
   { id: 'billing', label: 'Billing', icon: CreditCard, component: BillingSettings, description: 'View plans, usage, and invoices.' },
 ];
 

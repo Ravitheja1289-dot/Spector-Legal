@@ -115,7 +115,7 @@ export default async function DocumentsPage() {
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <a 
-                          href={supabase.storage.from('matter-documents').getPublicUrl(doc.storage_path).data.publicUrl}
+                          href={`/api/documents/download?path=${encodeURIComponent(doc.storage_path)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-2 text-[#A1A1AA] hover:text-[#3B82F6] hover:bg-[#3B82F6]/10 rounded-lg transition-colors group-hover:opacity-100 opacity-50 sm:opacity-100"

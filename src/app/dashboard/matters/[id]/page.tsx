@@ -142,7 +142,7 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
             <div className="divide-y divide-[#1F1F1F]">
               {documents && documents.length > 0 ? (
                 documents.map((doc) => {
-                  const docUrl = supabase.storage.from('matter-documents').getPublicUrl(doc.storage_path).data.publicUrl;
+                  const docUrl = `/api/documents/download?path=${encodeURIComponent(doc.storage_path)}`;
                   return (
                   <div key={doc.id} className="p-4 flex items-center justify-between hover:bg-[#FFFFFF]/5 transition-colors group cursor-pointer">
                     <Link 
@@ -176,7 +176,7 @@ export default async function MatterDetailsPage({ params }: { params: Promise<{ 
                         <MessageSquare className="w-4 h-4" />
                       </Link>
                       <a 
-                        href={supabase.storage.from('matter-documents').getPublicUrl(doc.storage_path).data.publicUrl}
+                        href={`/api/documents/download?path=${encodeURIComponent(doc.storage_path)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[#A1A1AA] hover:text-[#3B82F6] transition-colors"

@@ -2,7 +2,9 @@
 
 import { FileText, Upload, Clock, Activity } from 'lucide-react';
 
-export default function TemplatesSettings() {
+export default function TemplatesSettings({ initialData }: { initialData?: any }) {
+  const templates = initialData?.templates || [];
+  
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -23,7 +25,7 @@ export default function TemplatesSettings() {
           </div>
           <div>
             <p className="text-[13px] text-[#A1A1AA]">Active Templates</p>
-            <p className="text-2xl font-semibold text-white tracking-tight">24</p>
+            <p className="text-2xl font-semibold text-white tracking-tight">{templates.length}</p>
           </div>
         </div>
         <div className="bg-[#0A0A0A] border border-[#1F1F1F] p-6 rounded-xl flex items-center gap-4">
@@ -32,7 +34,7 @@ export default function TemplatesSettings() {
           </div>
           <div>
             <p className="text-[13px] text-[#A1A1AA]">Monthly Generations</p>
-            <p className="text-2xl font-semibold text-white tracking-tight">142</p>
+            <p className="text-2xl font-semibold text-white tracking-tight">0</p>
           </div>
         </div>
         <div className="bg-[#0A0A0A] border border-[#1F1F1F] p-6 rounded-xl flex items-center gap-4">
@@ -41,7 +43,7 @@ export default function TemplatesSettings() {
           </div>
           <div>
             <p className="text-[13px] text-[#A1A1AA]">Hours Saved</p>
-            <p className="text-2xl font-semibold text-white tracking-tight">47.5</p>
+            <p className="text-2xl font-semibold text-white tracking-tight">0</p>
           </div>
         </div>
       </div>
@@ -51,20 +53,28 @@ export default function TemplatesSettings() {
           <h3 className="text-[14px] font-semibold text-white">Recent Template Activity</h3>
         </div>
         <div className="divide-y divide-[#1F1F1F]">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="p-4 flex items-center justify-between hover:bg-[#FFFFFF]/5 transition-colors">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded bg-[#1F1F1F] border border-[#333333] flex items-center justify-center">
-                  <FileText className="w-4 h-4 text-[#A1A1AA]" />
+          {templates.length > 0 ? (
+            templates.slice(0, 5).map((template: any) => (
+              <div key={template.id} className="p-4 flex items-center justify-between hover:bg-[#FFFFFF]/5 transition-colors">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded bg-[#1F1F1F] border border-[#333333] flex items-center justify-center">
+                    <FileText className="w-4 h-4 text-[#A1A1AA]" />
+                  </div>
+                  <div>
+                    <p className="text-[13px] font-medium text-white">{template.name}</p>
+                    <p className="text-[11px] text-[#A1A1AA] capitalize">{template.category || 'Template'}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[13px] font-medium text-white">Non-Disclosure Agreement (Mutual)</p>
-                  <p className="text-[11px] text-[#A1A1AA]">Updated by John Doe</p>
+                <div className="text-[11px] text-[#71717A]">
+                  {new Date(template.created_at).toLocaleDateString()}
                 </div>
               </div>
-              <div className="text-[11px] text-[#71717A]">2 hours ago</div>
+            ))
+          ) : (
+            <div className="p-8 text-center text-[#A1A1AA] text-[13px]">
+              No templates available.
             </div>
-          ))}
+          )}
         </div>
       </div>
     </div>

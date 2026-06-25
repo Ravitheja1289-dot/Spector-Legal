@@ -127,7 +127,7 @@ export default async function DashboardHome() {
                         {doc.status}
                       </span>
                       <a 
-                        href={supabase.storage.from('matter-documents').getPublicUrl(doc.storage_path).data.publicUrl}
+                        href={`/api/documents/download?path=${encodeURIComponent(doc.storage_path)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[#A1A1AA] hover:text-[#3B82F6] transition-colors"

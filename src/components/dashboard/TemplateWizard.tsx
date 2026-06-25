@@ -80,7 +80,9 @@ export default function TemplateWizard({ template, matters }: { template: any, m
       const filename = `${template.name} - ${new Date().toISOString().split('T')[0]}.txt`;
       const finalContent = generatedDraft || livePreview;
       const blob = new Blob([finalContent], { type: 'text/plain' });
-      const storagePath = `${selectedMatter}/${Date.now()}_${filename}`;
+      const matter = matters.find(m => m.id === selectedMatter);
+      const orgId = matter?.organization_id || 'unknown-org';
+      const storagePath = `${orgId}/${Date.now()}_${filename}`;
       
       const { error: uploadError } = await supabase.storage
         .from('matter-documents')

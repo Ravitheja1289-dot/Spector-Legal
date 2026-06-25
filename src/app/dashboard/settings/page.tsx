@@ -54,7 +54,7 @@ export default async function SettingsPage() {
     aiSettings = settings;
   }
 
-  // Fetch Integrations
+  // Fetch Integrations (Optional)
   let integrations = [];
   if (organization) {
     const { data: intgs } = await supabase
@@ -64,6 +64,32 @@ export default async function SettingsPage() {
     integrations = intgs || [];
   }
 
+  // Fetch Documents for Storage
+  let documents = [];
+  if (organization) {
+    const { data: orgMatters } = await supabase
+      .from('matters')
+      .select('id')
+      .eq('organization_id', (organization as any).id);
+    
+    const matterIds = orgMatters?.map(m => m.id) || [];
+    
+    if (matterIds.length > 0) {
+      const { data: docs } = await supabase
+        .from('documents')
+        .select('*')
+        .in('matter_id', matterIds)
+        .order('size', { ascending: false });
+      documents = docs || [];
+    }
+  }
+
+  // Fetch Templates
+  const { data: templates } = await supabase
+    .from('templates')
+    .select('*')
+    .order('created_at', { ascending: false });
+
   // Structure the initial data
   const initialData = {
     user: user,
@@ -72,7 +98,9 @@ export default async function SettingsPage() {
     userRole: userRole || 'owner',
     teamMembers: teamMembers,
     aiSettings: aiSettings || { default_model: 'gpt-4o', temperature: 0.4, strict_terminology: true, plain_english_summaries: false },
-    integrations: integrations
+    integrations: integrations,
+    documents: documents || [],
+    templates: templates || []
   };
 
   return (
