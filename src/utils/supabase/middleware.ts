@@ -36,7 +36,7 @@ export async function updateSession(request: NextRequest) {
   // protect routes
   if (
     !user &&
-    request.nextUrl.pathname.startsWith('/onboarding')
+    (request.nextUrl.pathname.startsWith('/onboarding') || request.nextUrl.pathname.startsWith('/dashboard'))
   ) {
     const url = request.nextUrl.clone()
     url.pathname = '/'
