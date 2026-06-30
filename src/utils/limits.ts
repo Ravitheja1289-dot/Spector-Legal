@@ -13,5 +13,5 @@ export function isLimitReached(tier: string, feature: 'cases' | 'documents' | 'c
 
 export function getLimit(tier: string, feature: 'cases' | 'documents' | 'chat' | 'storage'): number | 'Unlimited' {
   const currentLimits = LIMITS[tier as keyof typeof LIMITS] || LIMITS.free;
-  return currentLimits[feature];
+  return currentLimits[feature] as number | 'Unlimited';
 }
