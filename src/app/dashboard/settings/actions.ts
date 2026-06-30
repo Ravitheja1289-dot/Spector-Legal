@@ -128,3 +128,32 @@ async function logAuditAction(orgId: string, userId: string, action: string, res
     resource_id: resourceId
   });
 }
+
+export async function upgradeSubscriptionToPro() {
+  const supabase = createClient(await cookies());
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data: orgMember } = await supabase
+    .from('organization_members')
+    .select('organization_id')
+    .eq('user_id', user.id)
+    .in('role', ['owner', 'admin'])
+    .single();
+
+  if (!orgMember) throw new Error('No permission to upgrade');
+
+  const { error } = await supabase
+    .from('subscriptions')
+    .upsert({ 
+      organization_id: orgMember.organization_id,
+      tier: 'pro', 
+      status: 'active',
+      updated_at: new Date().toISOString()
+    });
+
+  if (error) throw error;
+  
+  await logAuditAction(orgMember.organization_id, user.id, 'SUBSCRIPTION_UPGRADED', 'subscription', null);
+  revalidatePath('/dashboard', 'layout');
+}

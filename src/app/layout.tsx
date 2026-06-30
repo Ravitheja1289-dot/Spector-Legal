@@ -4,7 +4,7 @@ import { Toaster } from "sonner";
 import "./globals.css";
 
 const inter = Inter({
-  variable: "--font-sans",
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -23,9 +23,20 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className={`${inter.className} min-h-full flex flex-col`}>
         {children}
-        <Toaster theme="dark" position="bottom-right" />
+        <Toaster 
+          theme="dark" 
+          position="bottom-right" 
+          toastOptions={{
+            style: {
+              background: '#050505',
+              border: '1px solid #1F1F1F',
+              color: '#FFFFFF'
+            },
+            className: 'group'
+          }}
+        />
       </body>
     </html>
   );

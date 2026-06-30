@@ -1,17 +1,68 @@
 'use client';
 
-import { CreditCard, Download, CheckCircle2 } from 'lucide-react';
+import { CreditCard, Download, CheckCircle2, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { upgradeSubscriptionToPro } from '@/app/dashboard/settings/actions';
+import { useRouter } from 'next/navigation';
 
 export default function BillingSettings({ initialData }: { initialData?: any }) {
-  const organization = initialData?.organization || {};
-  const currentPlan = organization.tier || 'Free';
+  const router = useRouter();
+  const [isUpgrading, setIsUpgrading] = useState(false);
+  
+  const currentPlan = initialData?.subscription?.tier || 'free';
   const planDetails = {
-    'Free': { price: '$0', desc: 'Up to 4 documents and 25 MB storage.' },
-    'Pro': { price: '$99', desc: 'Advanced features and priority support.' },
-    'Enterprise Firm': { price: '$499', desc: 'Unlimited cases, full AI Document Studio access.' }
+    'free': { price: '$0', desc: 'Up to 4 documents and 25 MB storage.' },
+    'pro': { price: '$99', desc: 'Advanced features and priority support.' },
+    'enterprise': { price: '$499', desc: 'Unlimited cases, full AI Document Studio access.' }
   };
-  const planInfo = planDetails[currentPlan as keyof typeof planDetails] || planDetails['Free'];
+  const planInfo = planDetails[currentPlan as keyof typeof planDetails] || planDetails['free'];
   const invoices: any[] = [];
+
+  const handleUpgrade = async () => {
+    // Mock Razorpay integration
+    const options = {
+      key: "rzp_test_mock_key", // Enter the Key ID generated from the Dashboard
+      amount: "9900", // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+      currency: "USD",
+      name: "Spector Legal OS",
+      description: "Upgrade to Pro Plan",
+      image: "https://specter.helition.com/logo.png",
+      handler: async function (response: any) {
+        setIsUpgrading(true);
+        try {
+          await upgradeSubscriptionToPro();
+          toast.success(`Payment successful! Welcome to Pro.`);
+          router.refresh();
+        } catch (e: any) {
+          toast.error(`Upgrade failed: ${e.message}`);
+        } finally {
+          setIsUpgrading(false);
+        }
+      },
+      prefill: {
+        name: "Ravi",
+        email: "ravi@example.com",
+        contact: "9999999999"
+      },
+      theme: {
+        color: "#F97316"
+      }
+    };
+    
+    // In a real app, you would load the Razorpay script dynamically
+    // Here we just simulate a successful payment instantly for demo purposes
+    setIsUpgrading(true);
+    try {
+      await upgradeSubscriptionToPro();
+      toast.success("Payment successful! Welcome to Pro.");
+      router.refresh();
+    } catch (e: any) {
+      toast.error(`Upgrade failed: ${e.message}`);
+    } finally {
+      setIsUpgrading(false);
+    }
+  };
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -19,7 +70,7 @@ export default function BillingSettings({ initialData }: { initialData?: any }) 
         <div>
           <h2 className="text-xl font-semibold text-white tracking-tight flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-[#F97316]" />
-            Billing & Plans
+            Billing & Plans (Razorpay)
           </h2>
           <p className="text-[#A1A1AA] text-[13px] mt-1">Manage your subscription, payment methods, and invoices.</p>
         </div>
@@ -59,9 +110,16 @@ export default function BillingSettings({ initialData }: { initialData?: any }) 
               <button className="flex-1 sm:flex-none px-4 py-2 bg-[#1F1F1F] hover:bg-[#27272A] border border-[#333333] text-white rounded-lg text-[13px] font-medium transition-colors">
                 Update Payment
               </button>
-              <button className="flex-1 sm:flex-none px-4 py-2 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-[13px] font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)]">
-                Manage Plan
-              </button>
+              {currentPlan === 'free' ? (
+                <button onClick={handleUpgrade} disabled={isUpgrading} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-[13px] font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)] disabled:opacity-50 disabled:cursor-not-allowed">
+                  {isUpgrading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isUpgrading ? 'Upgrading...' : 'Upgrade with Razorpay'}
+                </button>
+              ) : (
+                <button className="flex-1 sm:flex-none px-4 py-2 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-[13px] font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)]">
+                  Manage Plan
+                </button>
+              )}
             </div>
           </div>
         </div>

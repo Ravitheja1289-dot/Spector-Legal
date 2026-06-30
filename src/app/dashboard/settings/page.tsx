@@ -64,6 +64,17 @@ export default async function SettingsPage() {
     integrations = intgs || [];
   }
 
+  // Fetch Subscription
+  let subscription = null;
+  if (organization) {
+    const { data: sub } = await supabase
+      .from('subscriptions')
+      .select('*')
+      .eq('organization_id', (organization as any).id)
+      .single();
+    subscription = sub;
+  }
+
   // Fetch Documents for Storage
   let documents = [];
   if (organization) {
@@ -100,7 +111,8 @@ export default async function SettingsPage() {
     aiSettings: aiSettings || { default_model: 'gpt-4o', temperature: 0.4, strict_terminology: true, plain_english_summaries: false },
     integrations: integrations,
     documents: documents || [],
-    templates: templates || []
+    templates: templates || [],
+    subscription: subscription || { tier: 'free' }
   };
 
   return (

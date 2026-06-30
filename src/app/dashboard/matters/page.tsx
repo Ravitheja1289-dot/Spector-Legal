@@ -5,6 +5,8 @@ import { Briefcase, Search, Filter, Plus, Users, Clock, FileText } from 'lucide-
 import { formatDistanceToNow, format } from 'date-fns';
 import DeleteMatterButton from '@/components/dashboard/DeleteMatterButton';
 import { deleteMatter } from './actions';
+import NewCaseButton from '@/components/dashboard/NewCaseButton';
+import { isLimitReached } from '@/utils/limits';
 
 export const metadata = {
   title: 'Cases | Specter Legal OS',
@@ -19,6 +21,38 @@ export default async function MattersPage() {
     .select('*, documents(count)')
     .order('created_at', { ascending: false });
 
+  const { data: { user } } = await supabase.auth.getUser();
+  let tier = 'free';
+  let actualCasesCount = 0;
+
+  if (user) {
+    const { data: orgMember } = await supabase
+      .from('organization_members')
+      .select('organization_id')
+      .eq('user_id', user.id)
+      .single();
+    
+    const orgId = orgMember?.organization_id;
+    
+    if (orgId) {
+      const { data: subData } = await supabase
+        .from('subscriptions')
+        .select('tier')
+        .eq('organization_id', orgId)
+        .single();
+      if (subData) tier = subData.tier;
+
+      const { count: casesCount } = await supabase
+        .from('matters')
+        .select('*', { count: 'exact', head: true })
+        .eq('organization_id', orgId);
+      
+      if (casesCount !== null) actualCasesCount = casesCount;
+    }
+  }
+
+  const canCreateCase = !isLimitReached(tier, 'cases', actualCasesCount);
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -29,13 +63,7 @@ export default async function MattersPage() {
           </h1>
           <p className="text-[#A1A1AA] mt-1">Manage and track your open cases and legal projects.</p>
         </div>
-        <Link 
-          href="/onboarding" 
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)]"
-        >
-          <Plus className="w-4 h-4" />
-          New Case
-        </Link>
+        <NewCaseButton canCreate={canCreateCase} className="flex items-center gap-2 px-4 py-2.5 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)]" />
       </div>
 
       <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-2xl">
@@ -111,8 +139,15 @@ export default async function MattersPage() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-[#A1A1AA]">
-                    No cases found. Create one to get started.
+                  <td colSpan={6} className="p-16">
+                    <div className="flex flex-col items-center justify-center text-center">
+                      <div className="w-16 h-16 rounded-2xl bg-[#1F1F1F]/50 border border-[#27272A] flex items-center justify-center mb-4">
+                        <Briefcase className="w-8 h-8 text-[#52525B]" />
+                      </div>
+                      <h4 className="text-[14px] font-medium text-white mb-1">No Active Cases</h4>
+                      <p className="text-[#A1A1AA] text-[13px] max-w-[250px] mb-6">Create a new case to organize your documents and collaborate.</p>
+                      <NewCaseButton canCreate={canCreateCase} className="flex items-center gap-2 px-4 py-2 bg-[#18181B] hover:bg-[#27272A] text-white border border-[#27272A] rounded-lg text-[13px] font-medium transition-all hover:scale-[1.02] active:scale-95" />
+                    </div>
                   </td>
                 </tr>
               )}

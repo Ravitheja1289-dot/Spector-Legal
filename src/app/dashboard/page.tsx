@@ -4,6 +4,9 @@ import { createClient } from '@/utils/supabase/server';
 import { FileText, Briefcase, Plus, Upload, Clock, AlertCircle, Users, ExternalLink } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import EditableFilename from '@/components/dashboard/EditableFilename';
+import UsageProgress from '@/components/dashboard/UsageProgress';
+import NewCaseButton from '@/components/dashboard/NewCaseButton';
+import { isLimitReached } from '@/utils/limits';
 
 export default async function DashboardHome() {
   const cookieStore = await cookies();
@@ -17,6 +20,37 @@ export default async function DashboardHome() {
     .select('*')
     .order('created_at', { ascending: false })
     .limit(4);
+
+  let tier = 'free';
+  let actualCasesCount = 0;
+
+  if (user) {
+    const { data: orgMember } = await supabase
+      .from('organization_members')
+      .select('organization_id')
+      .eq('user_id', user.id)
+      .single();
+    
+    const orgId = orgMember?.organization_id;
+    
+    if (orgId) {
+      const { data: subData } = await supabase
+        .from('subscriptions')
+        .select('tier')
+        .eq('organization_id', orgId)
+        .single();
+      if (subData) tier = subData.tier;
+
+      const { count: casesCount } = await supabase
+        .from('matters')
+        .select('*', { count: 'exact', head: true })
+        .eq('organization_id', orgId);
+      
+      if (casesCount !== null) actualCasesCount = casesCount;
+    }
+  }
+
+  const canCreateCase = !isLimitReached(tier, 'cases', actualCasesCount);
 
   // Fetch recent documents
   const { data: documents } = await supabase
@@ -48,21 +82,17 @@ export default async function DashboardHome() {
             <Upload className="w-4 h-4" />
             Upload Document
           </Link>
-          <Link 
-            href="/onboarding" 
-            className="flex items-center gap-2 px-3 py-2 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-[13px] font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)]"
-          >
-            <Plus className="w-4 h-4" />
-            New Case
-          </Link>
+          <NewCaseButton canCreate={canCreateCase} />
         </div>
       </div>
+
+      <UsageProgress />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Main Column */}
         <div className="lg:col-span-2 space-y-5">
           {/* Active Cases */}
-          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
+          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden transition-all duration-300 hover:border-[#F97316]/30 hover:shadow-[0_0_20px_rgba(249,115,22,0.05)]">
             <div className="p-4 border-b border-[#1F1F1F] flex justify-between items-center bg-[#050505]">
               <h2 className="text-[15px] font-semibold text-white flex items-center gap-2">
                 <Briefcase className="w-4 h-4 text-[#F97316]" />
@@ -73,7 +103,7 @@ export default async function DashboardHome() {
             <div className="divide-y divide-[#1F1F1F]">
               {matters && matters.length > 0 ? (
                 matters.map((matter) => (
-                  <Link href={`/dashboard/matters/${matter.id}`} key={matter.id} className="p-4 flex items-start justify-between hover:bg-[#FFFFFF]/5 transition-colors block">
+                  <Link href={`/dashboard/matters/${matter.id}`} key={matter.id} className="p-4 flex items-start justify-between hover:bg-[#FFFFFF]/5 transition-all hover:pl-5 block group">
                     <div>
                       <h3 className="text-white text-[14px] font-medium mb-1">{matter.title}</h3>
                       <div className="flex items-center gap-3 text-[13px] text-[#A1A1AA]">
@@ -93,7 +123,7 @@ export default async function DashboardHome() {
           </section>
 
           {/* Recent Documents */}
-          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
+          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden transition-all duration-300 hover:border-[#F97316]/30 hover:shadow-[0_0_20px_rgba(249,115,22,0.05)]">
             <div className="p-4 border-b border-[#1F1F1F] flex justify-between items-center bg-[#050505]">
               <h2 className="text-[15px] font-semibold text-white flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[#F97316]" />
@@ -104,7 +134,7 @@ export default async function DashboardHome() {
             <div className="divide-y divide-[#1F1F1F]">
               {documents && documents.length > 0 ? (
                 documents.map((doc) => (
-                  <div key={doc.id} className="p-3.5 flex items-center justify-between hover:bg-[#FFFFFF]/5 transition-colors">
+                  <div key={doc.id} className="p-3.5 flex items-center justify-between hover:bg-[#FFFFFF]/5 transition-all hover:pl-4 group">
                     <div className="flex items-center gap-3 overflow-hidden">
                       <div className="w-8 h-8 rounded-lg bg-[#1F1F1F] flex items-center justify-center shrink-0 border border-[#333333]">
                         <FileText className="w-4 h-4 text-[#A1A1AA]" />
@@ -150,8 +180,9 @@ export default async function DashboardHome() {
 
         {/* Side Column */}
         <div className="space-y-5">
+          
           {/* Key Legal References */}
-          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden">
+          <section className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden transition-all duration-300 hover:border-[#F97316]/30 hover:shadow-[0_0_20px_rgba(249,115,22,0.05)]">
             <div className="p-4 border-b border-[#1F1F1F] bg-[#050505]">
               <h2 className="text-[15px] font-semibold text-white flex items-center gap-2">
                 <FileText className="w-4 h-4 text-blue-400" />
@@ -161,7 +192,7 @@ export default async function DashboardHome() {
             <div className="p-4 space-y-3">
               {insights && insights.length > 0 ? (
                 insights.map((insight) => (
-                  <div key={insight.id} className="bg-[#18181B] border border-[#27272A] rounded-lg p-3.5 relative overflow-hidden group">
+                  <div key={insight.id} className="bg-[#18181B] border border-[#27272A] rounded-lg p-3.5 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#F97316]/30">
                     <div className="absolute top-0 left-0 w-1 h-full bg-blue-400"></div>
                     <Link href={`/dashboard/matters/${insight.matter_id}`} className="block">
                       <h4 className="text-[11px] font-semibold text-blue-400 uppercase tracking-wider mb-1.5">

@@ -31,6 +31,53 @@ def chat_with_matter(matter_id: str, question: str, document_id: str = None):
     if not supabase:
         raise Exception("Supabase client not initialized")
         
+    # 0. Enforce Subscription Limits
+    org_id = None
+    target_matter_id = matter_id
+    if not target_matter_id and document_id:
+        doc_res = supabase.table('documents').select('matter_id, case_id').eq('id', document_id).execute()
+        if doc_res.data:
+            target_matter_id = doc_res.data[0].get('matter_id') or doc_res.data[0].get('case_id')
+            
+    if target_matter_id:
+        org_res = supabase.table("matters").select("organization_id").eq("id", target_matter_id).execute()
+        if not org_res.data:
+            org_res = supabase.table("cases").select("organization_id").eq("id", target_matter_id).execute()
+        if org_res.data:
+            org_id = org_res.data[0]["organization_id"]
+            
+    if org_id:
+        sub_res = supabase.table("subscriptions").select("tier").eq("organization_id", org_id).execute()
+        tier = sub_res.data[0]["tier"] if (sub_res.data and len(sub_res.data) > 0) else "free"
+        
+        usage_res = supabase.table("organization_usage").select("chat_messages_count, last_reset_date").eq("organization_id", org_id).execute()
+        
+        chat_count = 0
+        if usage_res.data:
+            usage = usage_res.data[0]
+            chat_count = usage.get("chat_messages_count", 0)
+            
+            # Lazy monthly reset check
+            last_reset_str = usage.get("last_reset_date")
+            if last_reset_str:
+                from datetime import datetime, timezone
+                last_reset = datetime.fromisoformat(last_reset_str.replace('Z', '+00:00'))
+                now = datetime.now(timezone.utc)
+                if last_reset.month != now.month or last_reset.year != now.year:
+                    chat_count = 0
+                    supabase.table("organization_usage").upsert({
+                        "organization_id": org_id,
+                        "chat_messages_count": 0,
+                        "last_reset_date": now.isoformat()
+                    }).execute()
+        
+        if tier == "free" and chat_count >= 10:
+            return {
+                "answer": "You have reached your Free plan limit of 10 chat messages this month. Please upgrade to Pro to continue chatting.",
+                "sources": [],
+                "confidence": "Low"
+            }
+        
     context_text = ""
     
     if document_id:
@@ -111,6 +158,17 @@ def chat_with_matter(matter_id: str, question: str, document_id: str = None):
     
     try:
         response_json = json.loads(result.text.strip())
+        
+        # Increment chat count on success
+        if org_id:
+            try:
+                supabase.rpc("increment_usage", {"org_id": org_id, "column_name": "chat_messages_count"}).execute()
+            except Exception as e:
+                supabase.table("organization_usage").upsert({
+                    "organization_id": org_id,
+                    "chat_messages_count": chat_count + 1
+                }).execute()
+                
         return response_json
     except Exception as e:
         print(f"Error parsing JSON from Gemini: {e}")

@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { Bot, Send, User, Sparkles, AlertCircle, X, FileText } from 'lucide-react';
 import { useParams, useSearchParams, usePathname, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { getLimit, isLimitReached } from '@/utils/limits';
 
 type Message = {
   id: string;
@@ -47,6 +49,47 @@ export default function AIAssistantPanel() {
     scrollToBottom();
   }, [messages, isTyping]);
 
+  const [chatUsage, setChatUsage] = useState<{ count: number; limit: number | 'Unlimited'; tier: string }>({ count: 0, limit: 10, tier: 'free' });
+
+  useEffect(() => {
+    const fetchUsage = async () => {
+      try {
+        const { createClient } = await import('@/utils/supabase/client');
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        
+        const { data: orgData } = await supabase.from('organizations').select('id').eq('owner_id', user.id).single();
+        if (!orgData) return;
+        
+        const { data: subData } = await supabase.from('subscriptions').select('tier').eq('organization_id', orgData.id).single();
+        const tier = subData?.tier || 'free';
+        
+        const { data: usageData } = await supabase.from('organization_usage').select('chat_messages_count, last_reset_date').eq('organization_id', orgData.id).single();
+        
+        let count = usageData?.chat_messages_count || 0;
+        const lastResetStr = usageData?.last_reset_date;
+        if (lastResetStr) {
+          const lastReset = new Date(lastResetStr);
+          const now = new Date();
+          if (lastReset.getMonth() !== now.getMonth() || lastReset.getFullYear() !== now.getFullYear()) {
+            count = 0;
+          }
+        }
+        
+        const limit = getLimit(tier, 'chat');
+        setChatUsage({
+          count,
+          limit,
+          tier
+        });
+      } catch (e) {
+        console.error('Failed to fetch chat usage', e);
+      }
+    };
+    fetchUsage();
+  }, [isOpen]);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
@@ -65,6 +108,11 @@ export default function AIAssistantPanel() {
 
   const sendMessage = async (text: string) => {
     if (!text.trim()) return;
+    
+    if (chatUsage.limit !== 'Unlimited' && chatUsage.count >= (chatUsage.limit as number)) {
+      toast.error(`Chat limit reached: Your plan allows up to ${chatUsage.limit} messages. Please upgrade to chat more.`);
+      return;
+    }
 
     const userMessage: Message = { id: Date.now().toString(), role: 'user', content: text };
     setMessages(prev => [...prev, userMessage]);
@@ -110,6 +158,12 @@ export default function AIAssistantPanel() {
         role: 'assistant',
         content: finalContent
       }]);
+      if (chatUsage.limit !== 'Unlimited') {
+        setChatUsage(prev => ({ ...prev, count: prev.count + 1 }));
+      }
+      
+      // Refresh server components to update the global UsageProgress bar dynamically
+      router.refresh();
     } catch (error) {
       console.error(error);
       setMessages(prev => [...prev, {
@@ -145,27 +199,33 @@ export default function AIAssistantPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatQ]);
 
-  if (!isOpen) {
-    return (
+  return (
+    <>
       <button 
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 w-14 h-14 bg-[#F97316] rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(249,115,22,0.3)] hover:scale-105 transition-transform z-[60]"
+        className={`fixed bottom-6 right-6 w-14 h-14 bg-[#F97316] rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(249,115,22,0.3)] hover:scale-105 z-[50] transition-all duration-400 cubic-bezier(0.16, 1, 0.3, 1) ${
+          isOpen ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100 pointer-events-auto'
+        }`}
       >
         <Sparkles className="w-6 h-6 text-white" />
       </button>
-    );
-  }
 
-  return (
       <aside 
         ref={panelRef}
-        className="fixed bottom-24 right-4 md:right-6 w-[calc(100vw-2rem)] md:w-96 h-[600px] max-h-[80vh] bg-[#0A0A0A] border border-[#27272A] rounded-2xl flex flex-col shadow-2xl z-[60] overflow-hidden"
+        className={`fixed bottom-24 right-4 md:right-6 w-[calc(100vw-2rem)] md:w-96 h-[600px] max-h-[80vh] bg-[#0A0A0A] border border-[#27272A] rounded-2xl flex flex-col shadow-2xl z-[60] overflow-hidden transition-all duration-400 ease-out origin-bottom-right ${
+          isOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 translate-y-8 pointer-events-none'
+        }`}
       >
       {/* Header */}
       <div className="h-14 flex items-center justify-between px-5 border-b border-[#1F1F1F] bg-[#050505]">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-[#F97316]" />
           <h2 className="text-[#FFFFFF] text-[13px] font-semibold tracking-wide">Specter AI</h2>
+          {chatUsage.limit !== 'Unlimited' && (
+            <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] font-medium border ${chatUsage.count >= (chatUsage.limit as number) ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'bg-[#1F1F1F] text-[#A1A1AA] border-[#27272A]'}`}>
+              {chatUsage.count}/{chatUsage.limit} msgs
+            </span>
+          )}
         </div>
         <button onClick={() => setIsOpen(false)} className="text-[#A1A1AA] hover:text-white transition-colors">
           <X className="w-4 h-4" />
@@ -234,7 +294,7 @@ export default function AIAssistantPanel() {
           />
           <button 
             type="submit"
-            disabled={!input.trim()}
+            disabled={!input.trim() || (chatUsage.limit !== 'Unlimited' && chatUsage.count >= (chatUsage.limit as number))}
             className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#F97316] hover:bg-[#F97316]/10 rounded-lg disabled:opacity-50 disabled:hover:bg-transparent transition-colors"
           >
             <Send className="w-4 h-4" />
@@ -246,5 +306,6 @@ export default function AIAssistantPanel() {
         </div>
       </div>
     </aside>
+    </>
   );
 }

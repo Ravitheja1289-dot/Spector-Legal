@@ -13,10 +13,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { logAuditAction } from '@/utils/audit';
+import { getLimit } from '@/utils/limits';
 
 type UploadFileState = { id?: string; name: string; size: string; progress: number; complete: boolean; error?: string };
 
-function UploadForm({ matters }: { matters: { id: string, title?: string, client_name?: string, matter_type?: string, organization_id?: string }[] }) {
+function UploadForm({ matters, tier = 'free', actualDocsCount = 0, actualStorageMb = 0 }: { matters: { id: string, title?: string, client_name?: string, matter_type?: string, organization_id?: string }[], tier?: string, actualDocsCount?: number, actualStorageMb?: number }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = createClient();
@@ -36,6 +37,35 @@ function UploadForm({ matters }: { matters: { id: string, title?: string, client
     }
 
     const filesToUpload = Array.from(e.target.files);
+    
+    // Check total document count limits
+    const allowedDocsLimit = getLimit(tier, 'documents');
+    if (allowedDocsLimit !== 'Unlimited') {
+      if (actualDocsCount + uploadedFiles.length + filesToUpload.length > (allowedDocsLimit as number)) {
+        toast.error(`Document limit reached: Your plan allows up to ${allowedDocsLimit} documents. Please upgrade to upload more.`);
+        return;
+      }
+    }
+    
+    // Check total storage limits (in MB)
+    const allowedStorageLimit = getLimit(tier, 'storage');
+    if (allowedStorageLimit !== 'Unlimited') {
+      const currentUploadMb = filesToUpload.reduce((acc, f) => acc + f.size, 0) / (1024 * 1024);
+      if (actualStorageMb + currentUploadMb > (allowedStorageLimit as number)) {
+        toast.error(`Storage limit reached: Your plan allows up to ${allowedStorageLimit} MB. Please upgrade to upload more.`);
+        return;
+      }
+    }
+
+    // Check 5MB limit for Free tier
+    if (tier === 'free') {
+      const MAX_SIZE = 5 * 1024 * 1024;
+      const oversizedFiles = filesToUpload.filter(f => f.size > MAX_SIZE);
+      if (oversizedFiles.length > 0) {
+        toast.error('Free plan limit: Files must be under 5MB. Please upgrade to Pro for larger files.');
+        return;
+      }
+    }
     
     const newFilesState: UploadFileState[] = filesToUpload.map(file => ({
       name: file.name,
@@ -140,10 +170,10 @@ function UploadForm({ matters }: { matters: { id: string, title?: string, client
 
     // 2. Start Polling for completion
     setIsPolling(true);
-    pollStatus(0);
+    pollStatus(0, successfulFiles.map(f => f.id as string));
   };
 
-  const pollStatus = async (retryCount: number) => {
+  const pollStatus = async (retryCount: number, new_document_ids: string[]) => {
     try {
       const { data: docs } = await supabase
         .from('documents')
@@ -159,7 +189,7 @@ function UploadForm({ matters }: { matters: { id: string, title?: string, client
       
       if (stillProcessing) {
         if (retryCount < 30) {
-          setTimeout(() => pollStatus(retryCount + 1), 3000);
+          setTimeout(() => pollStatus(retryCount + 1, new_document_ids), 3000);
           return;
         } else {
           throw new Error('Timed out waiting for processing to finish.');
@@ -171,7 +201,7 @@ function UploadForm({ matters }: { matters: { id: string, title?: string, client
       const res = await fetch(`${apiUrl}/api/v1/generate-summary`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ matter_id: matterId })
+        body: JSON.stringify({ matter_id: matterId, new_document_ids })
       });
       
       if (!res.ok) {
@@ -184,6 +214,7 @@ function UploadForm({ matters }: { matters: { id: string, title?: string, client
       }
       
       toast.success("Documents processed and AI Summary updated!");
+      router.refresh();
       router.push(`/dashboard/matters/${matterId}`);
       
     } catch (e: any) {
@@ -317,9 +348,24 @@ function UploadForm({ matters }: { matters: { id: string, title?: string, client
   );
 }
 
-export default function UploadDocumentClientWrapper(props: { matters: { id: string, title: string, organization_id?: string }[] }) {
+function UploadFormSkeleton() {
   return (
-    <Suspense fallback={<div className="text-[#A1A1AA]">Loading upload form...</div>}>
+    <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-2xl animate-pulse">
+      <div className="p-6 border-b border-[#1F1F1F] bg-[#050505]">
+        <div className="h-4 bg-[#1F1F1F] rounded w-1/4 mb-2"></div>
+        <div className="h-3 bg-[#1F1F1F] rounded w-1/3"></div>
+      </div>
+      <div className="p-6">
+        <div className="w-full h-32 border-2 border-dashed border-[#1F1F1F] rounded-xl bg-[#0A0A0A] mb-6"></div>
+        <div className="h-10 bg-[#1F1F1F] rounded w-full"></div>
+      </div>
+    </div>
+  );
+}
+
+export default function UploadDocumentClientWrapper(props: { matters: { id: string, title: string, organization_id?: string }[], tier?: string, actualDocsCount?: number, actualStorageMb?: number }) {
+  return (
+    <Suspense fallback={<UploadFormSkeleton />}>
       <UploadForm {...props} />
     </Suspense>
   );

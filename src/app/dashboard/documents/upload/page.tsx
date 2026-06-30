@@ -16,6 +16,30 @@ export default async function UploadDocumentPage() {
     .from('matters')
     .select('id, title, client_name, matter_type, organization_id')
     .order('created_at', { ascending: false });
+    
+  const { data: { user } } = await supabase.auth.getUser();
+  let tier = 'free';
+  let actualDocsCount = 0;
+  let actualStorageMb = 0;
+  if (user) {
+    const { data: orgData } = await supabase.from('organizations').select('id').eq('owner_id', user.id).single();
+    if (orgData) {
+      const { data: subData } = await supabase.from('subscriptions').select('tier').eq('organization_id', orgData.id).single();
+      if (subData) tier = subData.tier;
+
+      // Fetch live documents count for this org
+      const { count: docsCount, data: orgDocs } = await supabase
+        .from('documents')
+        .select('size, matters!inner(organization_id)', { count: 'exact' })
+        .eq('matters.organization_id', orgData.id);
+        
+      if (docsCount !== null) actualDocsCount = docsCount;
+      if (orgDocs) {
+        const totalBytes = orgDocs.reduce((acc, doc) => acc + (doc.size || 0), 0);
+        actualStorageMb = totalBytes / (1024 * 1024);
+      }
+    }
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-500">
@@ -29,7 +53,7 @@ export default async function UploadDocumentPage() {
         </p>
       </div>
 
-      <UploadDocumentClient matters={matters || []} />
+      <UploadDocumentClient matters={matters || []} tier={tier} actualDocsCount={actualDocsCount} actualStorageMb={actualStorageMb} />
     </div>
   );
 }

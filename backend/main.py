@@ -27,11 +27,12 @@ def trigger_processing(request: ProcessRequest, background_tasks: BackgroundTask
 
 class SummaryRequest(BaseModel):
     matter_id: str
+    new_document_ids: Optional[list[str]] = None
 
 @app.post("/api/v1/generate-summary")
 def trigger_summary(request: SummaryRequest):
     try:
-        result = generate_matter_summary(request.matter_id)
+        result = generate_matter_summary(request.matter_id, request.new_document_ids)
         return result
     except Exception as e:
         print(f"Error generating summary: {e}")

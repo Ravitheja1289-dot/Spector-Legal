@@ -5,6 +5,7 @@ import { FileText, Search, Filter, Upload, MessageSquare, ExternalLink } from 'l
 import { formatDistanceToNow, format } from 'date-fns';
 import DeleteDocumentButton from '@/components/dashboard/DeleteDocumentButton';
 import EditableFilename from '@/components/dashboard/EditableFilename';
+import UsageProgress from '@/components/dashboard/UsageProgress';
 import { deleteDocument } from './actions';
 
 export const metadata = {
@@ -37,6 +38,10 @@ export default async function DocumentsPage() {
           <Upload className="w-4 h-4" />
           Upload Document
         </Link>
+      </div>
+      
+      <div className="w-full">
+        <UsageProgress />
       </div>
 
       <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-2xl">

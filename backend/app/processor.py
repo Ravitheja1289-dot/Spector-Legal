@@ -25,6 +25,31 @@ def process_document(document_id: str):
             raise Exception("Document not found in database")
         doc_record = doc_res.data[0]
         
+        # Enforce Subscription Limits
+        matter_id = doc_record.get("matter_id") or doc_record.get("case_id")
+        org_id = None
+        if matter_id:
+            org_res = supabase.table("matters").select("organization_id").eq("id", matter_id).execute()
+            if not org_res.data:
+                org_res = supabase.table("cases").select("organization_id").eq("id", matter_id).execute()
+            if org_res.data:
+                org_id = org_res.data[0]["organization_id"]
+                
+        if org_id:
+            sub_res = supabase.table("subscriptions").select("tier").eq("organization_id", org_id).execute()
+            tier = sub_res.data[0]["tier"] if sub_res.data else "free"
+            
+            # Check file size limit for Free tier (5MB)
+            file_size = doc_record.get("size", 0)
+            if tier == "free" and file_size > 5 * 1024 * 1024:
+                raise Exception("LIMIT_EXCEEDED: File size exceeds 5MB limit for Free tier.")
+                
+            usage_res = supabase.table("organization_usage").select("documents_processed_count").eq("organization_id", org_id).execute()
+            docs_count = usage_res.data[0]["documents_processed_count"] if usage_res.data else 0
+            
+            if tier == "free" and docs_count >= 4:
+                raise Exception("LIMIT_EXCEEDED: Document processing limit (4) reached for Free tier.")
+        
         file_data = supabase.storage.from_("matter-documents").download(doc_record["storage_path"])
         mime_type = doc_record.get("mime_type", "application/pdf")
         text = extract_text(file_data, doc_record["filename"], mime_type)
@@ -47,6 +72,16 @@ def process_document(document_id: str):
             }).execute()
             
         supabase.table("documents").update({"status": "processed"}).eq("id", document_id).execute()
+        
+        # Increment usage count
+        if org_id:
+            try:
+                supabase.rpc("increment_usage", {"org_id": org_id, "column_name": "documents_processed_count"}).execute()
+            except Exception as e:
+                # Fallback if RPC not defined
+                current_count = docs_count
+                supabase.table("organization_usage").update({"documents_processed_count": current_count + 1}).eq("organization_id", org_id).execute()
+
         return {"status": "success", "chunks_processed": len(chunks)}
     except Exception as e:
         print(f"Error processing document {document_id}: {e}")

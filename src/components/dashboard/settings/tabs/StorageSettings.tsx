@@ -1,15 +1,24 @@
 'use client';
 
 import { HardDrive, FileText, Database } from 'lucide-react';
+import { getLimit } from '@/utils/limits';
 
 export default function StorageSettings({ initialData }: { initialData?: any }) {
   const documents = initialData?.documents || [];
+  const tier = initialData?.subscription?.tier || 'free';
   
-  // Calculate total size in bytes, then convert to GB
+  // Calculate total size in bytes, then convert to MB
   const totalSizeBytes = documents.reduce((acc: number, doc: any) => acc + (doc.size || 0), 0);
-  const usedGb = (totalSizeBytes / (1024 * 1024 * 1024)).toFixed(2);
-  const totalGb = 100; // Free tier or standard limit placeholder, can be dynamic later
-  const percentUsed = Math.min(100, (parseFloat(usedGb) / totalGb) * 100).toFixed(1);
+  const usedMb = (totalSizeBytes / (1024 * 1024)).toFixed(2);
+  
+  const storageLimit = getLimit(tier, 'storage');
+  
+  let percentUsed = 0;
+  let limitDisplay = 'Unlimited';
+  if (storageLimit !== 'Unlimited') {
+    percentUsed = Math.min(100, (parseFloat(usedMb) / (storageLimit as number)) * 100);
+    limitDisplay = `${storageLimit} MB`;
+  }
 
   // Format bytes to readable string for document list
   const formatBytes = (bytes: number) => {
@@ -35,13 +44,23 @@ export default function StorageSettings({ initialData }: { initialData?: any }) 
             </div>
             <div>
               <p className="text-[13px] font-medium text-white">Storage Usage</p>
-              <p className="text-[11px] text-[#A1A1AA]">{usedGb} GB of {totalGb} GB used</p>
+              <p className="text-[11px] text-[#A1A1AA]">{usedMb} MB of {limitDisplay} used</p>
             </div>
           </div>
-          <div className="w-full bg-[#18181B] rounded-full h-2 border border-[#27272A] overflow-hidden">
-            <div className="bg-[#F97316] h-2 rounded-full" style={{ width: `${percentUsed}%` }}></div>
-          </div>
-          <p className="text-[11px] text-[#A1A1AA] text-right">{percentUsed}% Capacity</p>
+          
+          {storageLimit !== 'Unlimited' ? (
+            <>
+              <div className="w-full bg-[#18181B] rounded-full h-2 border border-[#27272A] overflow-hidden">
+                <div className="bg-[#F97316] h-2 rounded-full" style={{ width: `${percentUsed}%` }}></div>
+              </div>
+              <p className="text-[11px] text-[#A1A1AA] text-right">{percentUsed.toFixed(1)}% Capacity</p>
+            </>
+          ) : (
+            <div className="flex items-center justify-between bg-[#18181B] border border-[#27272A] rounded-lg px-4 py-2 mt-2">
+              <span className="text-[12px] text-[#A1A1AA]">Plan Capacity</span>
+              <span className="text-[12px] font-medium text-[#F97316]">Unlimited</span>
+            </div>
+          )}
         </div>
 
         <div className="bg-[#0A0A0A] border border-[#1F1F1F] p-6 rounded-xl flex items-center gap-4">
@@ -78,8 +97,12 @@ export default function StorageSettings({ initialData }: { initialData?: any }) 
               </div>
             ))
           ) : (
-            <div className="p-8 text-center text-[#A1A1AA] text-[13px]">
-              No documents uploaded yet.
+            <div className="p-12 text-center flex flex-col items-center justify-center">
+              <div className="w-16 h-16 rounded-2xl bg-[#1F1F1F]/50 border border-[#27272A] flex items-center justify-center mb-4">
+                <FileText className="w-8 h-8 text-[#52525B]" />
+              </div>
+              <h4 className="text-[14px] font-medium text-white mb-1">No Documents Found</h4>
+              <p className="text-[#A1A1AA] text-[13px] max-w-[250px] mb-6">Upload your first document to see storage usage statistics.</p>
             </div>
           )}
         </div>

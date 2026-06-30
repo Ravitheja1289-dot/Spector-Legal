@@ -266,6 +266,33 @@ export default function OnboardingPage() {
     setIsCreatingMatter(true);
 
     try {
+      // 0. Check limits
+      const { data: usageData } = await supabase
+        .from('organization_usage')
+        .select('cases_count')
+        .eq('organization_id', organizationId)
+        .single();
+        
+      const { data: subData } = await supabase
+        .from('subscriptions')
+        .select('tier')
+        .eq('organization_id', organizationId)
+        .single();
+        
+      const tier = subData?.tier || 'free';
+      const casesCount = usageData?.cases_count || 0;
+      
+      if (tier === 'free' && casesCount >= 1) {
+        toast.error('Free plan limit reached: Maximum 1 case allowed. Please upgrade to Pro.');
+        setIsCreatingMatter(false);
+        return;
+      }
+      if (tier === 'pro' && casesCount >= 20) {
+        toast.error('Pro plan limit reached: Maximum 20 cases allowed. Please upgrade to Enterprise.');
+        setIsCreatingMatter(false);
+        return;
+      }
+
       const { data, error } = await supabase
         .from('matters')
         .insert([
@@ -284,6 +311,14 @@ export default function OnboardingPage() {
 
       if (data) {
         setMatterId(data.id);
+        
+        // Increment case count
+        try {
+          await supabase.rpc('increment_usage', { org_id: organizationId, column_name: 'cases_count' });
+        } catch (e) {
+          await supabase.from('organization_usage').update({ cases_count: casesCount + 1 }).eq('organization_id', organizationId);
+        }
+
         await logAuditAction(supabase, 'MATTER_CREATED', organizationId, 'matter', data.id, { title: matterName.trim() });
         toast.success('Case created successfully!');
         nextStep(); // Advance to upload step
