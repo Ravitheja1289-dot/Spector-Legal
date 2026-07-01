@@ -62,7 +62,7 @@ export default function DeleteDocumentButton({
     <button 
       disabled={isPending}
       onClick={handleDelete}
-      className={`p-2 text-[#A1A1AA] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors group-hover:opacity-100 opacity-50 sm:opacity-100 ${isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+      className={`p-2 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors group-hover:opacity-100 opacity-50 sm:opacity-100 ${isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
       title="Delete Document"
     >
       {isPending ? (

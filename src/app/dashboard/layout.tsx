@@ -25,13 +25,34 @@ export default async function DashboardLayout({
     .substring(0, 2)
     .toUpperCase();
 
+  let tier = 'Free';
+  if (user) {
+    const { data: orgMember } = await supabase
+      .from('organization_members')
+      .select('organization_id')
+      .eq('user_id', user.id)
+      .single();
+    
+    if (orgMember?.organization_id) {
+      const { data: subData } = await supabase
+        .from('subscriptions')
+        .select('tier')
+        .eq('organization_id', orgMember.organization_id)
+        .single();
+      
+      if (subData?.tier) {
+        tier = subData.tier.charAt(0).toUpperCase() + subData.tier.slice(1);
+      }
+    }
+  }
+
   return (
-    <div className="flex h-screen bg-[#000000] text-white overflow-hidden">
+    <div className="flex h-screen bg-background text-foreground overflow-hidden">
       {/* Left Navigation */}
-      <Sidebar userName={userName} initials={initials} />
+      <Sidebar userName={userName} initials={initials} tier={tier} />
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto bg-[#000000] pt-14 md:pt-0">
+      <main className="flex-1 overflow-y-auto bg-background pt-14 md:pt-0">
         <div className="max-w-7xl mx-auto p-8">
           {children}
         </div>

@@ -12,7 +12,7 @@ interface EditableFilenameProps {
 export default function EditableFilename({ 
   documentId, 
   initialFilename,
-  textClassName = "font-medium text-[13px] text-white max-w-[200px] truncate block"
+  textClassName = "font-medium text-[13px] text-foreground max-w-[200px] truncate block"
 }: EditableFilenameProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [filename, setFilename] = useState(initialFilename);
@@ -77,16 +77,16 @@ export default function EditableFilename({
           onBlur={handleSave}
           onKeyDown={handleKeyDown}
           disabled={isSaving}
-          className={`flex-1 min-w-0 bg-[#18181B] border border-[#F97316]/50 text-white text-[13px] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#F97316]/50 ${isSaving ? 'opacity-50' : ''}`}
+          className={`flex-1 min-w-0 bg-background border border-[#9CA3AF] text-foreground text-[13px] rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-ring ${isSaving ? 'opacity-50' : ''}`}
         />
-        <span className="text-[13px] text-[#A1A1AA] shrink-0 ml-0.5">{extension}</span>
+        <span className="text-[13px] text-muted-foreground shrink-0 ml-0.5">{extension}</span>
       </div>
     );
   }
 
   return (
     <span 
-      className={`cursor-text hover:text-[#F97316] transition-colors ${textClassName} ${isSaving ? 'opacity-50' : ''}`}
+      className={`cursor-text hover:text-primary transition-colors ${textClassName} ${isSaving ? 'opacity-50' : ''}`}
       title={filename}
       onClick={(e) => e.preventDefault()}
       onDoubleClick={(e) => {

@@ -22,10 +22,10 @@ export default async function DocumentStudioWizardPage({
     notFound();
   }
 
-  // Fetch active matters for the "Save to Matter" feature
+  // Fetch active matters for the "Save to Case" feature
   const { data: matters } = await supabase
     .from('matters')
-    .select('id, title, client_name')
+    .select('id, title, client_name, description')
     .order('created_at', { ascending: false });
 
   return (

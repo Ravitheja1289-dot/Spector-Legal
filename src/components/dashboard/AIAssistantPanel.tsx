@@ -203,31 +203,31 @@ export default function AIAssistantPanel() {
     <>
       <button 
         onClick={() => setIsOpen(true)}
-        className={`fixed bottom-6 right-6 w-14 h-14 bg-[#F97316] rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(249,115,22,0.3)] hover:scale-105 z-[50] transition-all duration-400 cubic-bezier(0.16, 1, 0.3, 1) ${
+        className={`fixed bottom-6 right-6 w-14 h-14 bg-primary rounded-full flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.15)] hover:scale-105 z-[50] transition-all duration-400 cubic-bezier(0.16, 1, 0.3, 1) ${
           isOpen ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100 pointer-events-auto'
         }`}
       >
-        <Sparkles className="w-6 h-6 text-white" />
+        <Sparkles className="w-6 h-6 text-primary-foreground" />
       </button>
 
       <aside 
         ref={panelRef}
-        className={`fixed bottom-24 right-4 md:right-6 w-[calc(100vw-2rem)] md:w-96 h-[600px] max-h-[80vh] bg-[#0A0A0A] border border-[#27272A] rounded-2xl flex flex-col shadow-2xl z-[60] overflow-hidden transition-all duration-400 ease-out origin-bottom-right ${
+        className={`fixed bottom-24 right-4 md:right-6 w-[calc(100vw-2rem)] md:w-96 h-[600px] max-h-[80vh] bg-muted border border-input rounded-2xl flex flex-col shadow-2xl z-[60] overflow-hidden transition-all duration-400 ease-out origin-bottom-right ${
           isOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 translate-y-8 pointer-events-none'
         }`}
       >
       {/* Header */}
-      <div className="h-14 flex items-center justify-between px-5 border-b border-[#1F1F1F] bg-[#050505]">
+      <div className="h-14 flex items-center justify-between px-5 border-b border-border bg-background">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#F97316]" />
-          <h2 className="text-[#FFFFFF] text-[13px] font-semibold tracking-wide">Specter AI</h2>
+          <Sparkles className="w-4 h-4 text-primary" />
+          <h2 className="text-foreground text-[13px] font-semibold tracking-wide">Specter AI</h2>
           {chatUsage.limit !== 'Unlimited' && (
-            <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] font-medium border ${chatUsage.count >= (chatUsage.limit as number) ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'bg-[#1F1F1F] text-[#A1A1AA] border-[#27272A]'}`}>
+            <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] font-medium border ${chatUsage.count >= (chatUsage.limit as number) ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'bg-muted text-muted-foreground border-input'}`}>
               {chatUsage.count}/{chatUsage.limit} msgs
             </span>
           )}
         </div>
-        <button onClick={() => setIsOpen(false)} className="text-[#A1A1AA] hover:text-white transition-colors">
+        <button onClick={() => setIsOpen(false)} className="text-muted-foreground hover:text-primary transition-colors">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -237,14 +237,14 @@ export default function AIAssistantPanel() {
         {messages.map((msg) => (
           <div key={msg.id} className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
             <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-              msg.role === 'user' ? 'bg-[#27272A] text-white' : 'bg-[#F97316]/20 text-[#F97316] border border-[#F97316]/30'
+              msg.role === 'user' ? 'bg-[#D1D5DB] text-foreground' : 'bg-muted text-primary border border-input'
             }`}>
               {msg.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
             </div>
             <div className={`p-3 rounded-lg text-sm leading-relaxed max-w-[85%] ${
               msg.role === 'user' 
-                ? 'bg-[#27272A] text-white rounded-tr-none' 
-                : 'bg-[#18181B] text-[#E4E4E7] rounded-tl-none border border-[#27272A]'
+                ? 'bg-primary text-primary-foreground rounded-tr-none' 
+                : 'bg-background text-muted-foreground rounded-tl-none border border-border'
             }`}>
               <div className="whitespace-pre-wrap">{msg.content}</div>
             </div>
@@ -252,13 +252,13 @@ export default function AIAssistantPanel() {
         ))}
         {isTyping && (
           <div className="flex gap-3 flex-row">
-            <div className="w-8 h-8 rounded-full bg-[#F97316]/20 text-[#F97316] border border-[#F97316]/30 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-muted text-primary border border-input flex items-center justify-center shrink-0">
               <Bot className="w-4 h-4" />
             </div>
-            <div className="bg-[#18181B] border border-[#27272A] rounded-lg rounded-tl-none p-4 flex gap-1 items-center">
-              <div className="w-1.5 h-1.5 bg-[#F97316] rounded-full animate-bounce [animation-delay:-0.3s]"></div>
-              <div className="w-1.5 h-1.5 bg-[#F97316] rounded-full animate-bounce [animation-delay:-0.15s]"></div>
-              <div className="w-1.5 h-1.5 bg-[#F97316] rounded-full animate-bounce"></div>
+            <div className="bg-background border border-border rounded-lg rounded-tl-none p-4 flex gap-1 items-center">
+              <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+              <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+              <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce"></div>
             </div>
           </div>
         )}
@@ -266,18 +266,18 @@ export default function AIAssistantPanel() {
       </div>
 
       {/* Input Area */}
-      <div className="p-4 border-t border-[#1F1F1F] bg-[#050505]">
+      <div className="p-4 border-t border-border bg-background">
         {chatDocId && (
-          <div className="mb-3 px-3 py-2 bg-[#F97316]/10 border border-[#F97316]/30 rounded-lg flex items-center justify-between gap-2">
+          <div className="mb-3 px-3 py-2 bg-muted border border-input rounded-lg flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 overflow-hidden">
-              <FileText className="w-3.5 h-3.5 text-[#F97316] shrink-0" />
-              <span className="text-xs font-medium text-[#F97316] truncate">
+              <FileText className="w-3.5 h-3.5 text-primary shrink-0" />
+              <span className="text-xs font-medium text-primary truncate">
                 Chatting with: {chatDocName || 'Document'}
               </span>
             </div>
             <button 
               onClick={() => router.push(pathname)}
-              className="p-1 hover:bg-[#F97316]/20 rounded-md text-[#F97316] shrink-0 transition-colors"
+              className="p-1 hover:bg-muted rounded-md text-primary shrink-0 transition-colors"
               title="Clear Document Context"
             >
               <X className="w-3 h-3" />
@@ -290,17 +290,17 @@ export default function AIAssistantPanel() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask Specter anything..."
-            className="w-full bg-[#18181B] border border-[#27272A] text-white text-sm rounded-xl pl-4 pr-12 py-3 focus:outline-none focus:border-[#F97316]/50 focus:ring-1 focus:ring-[#F97316]/50 transition-all placeholder-[#71717A]"
+            className="w-full bg-background border border-input text-foreground text-sm rounded-xl pl-4 pr-12 py-3 focus:outline-none focus:border-ring focus:ring-1 focus:ring-ring transition-all placeholder-[#9CA3AF]"
           />
           <button 
             type="submit"
             disabled={!input.trim() || (chatUsage.limit !== 'Unlimited' && chatUsage.count >= (chatUsage.limit as number))}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#F97316] hover:bg-[#F97316]/10 rounded-lg disabled:opacity-50 disabled:hover:bg-transparent transition-colors"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-primary hover:bg-muted rounded-lg disabled:opacity-50 disabled:hover:bg-transparent transition-colors"
           >
             <Send className="w-4 h-4" />
           </button>
         </form>
-        <div className="mt-3 flex items-center gap-1.5 text-[10px] text-[#71717A] justify-center uppercase tracking-wider font-semibold">
+        <div className="mt-3 flex items-center gap-1.5 text-[10px] text-muted-foreground justify-center uppercase tracking-wider font-semibold">
           <AlertCircle className="w-3 h-3" />
           AI can make mistakes. Verify important information.
         </div>

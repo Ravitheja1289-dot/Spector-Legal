@@ -25,15 +25,15 @@ export default async function DocumentsPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-3">
-            <FileText className="w-8 h-8 text-[#F97316]" />
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-3">
+            <FileText className="w-8 h-8 text-primary" />
             Document Library
           </h1>
-          <p className="text-[#A1A1AA] mt-1">Access all uploaded case files, evidence, and contracts.</p>
+          <p className="text-muted-foreground mt-1">Access all uploaded case files, evidence, and contracts.</p>
         </div>
         <Link 
           href="/dashboard/documents/upload" 
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#1F1F1F] hover:bg-[#27272A] border border-[#333333] text-white rounded-lg font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 bg-muted hover:-translate-y-[1px] hover:shadow-md hover:ring-1 hover:ring-foreground/20 transition-all duration-300 border border-input text-foreground rounded-lg font-medium transition-colors"
         >
           <Upload className="w-4 h-4" />
           Upload Document
@@ -44,18 +44,18 @@ export default async function DocumentsPage() {
         <UsageProgress />
       </div>
 
-      <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-2xl">
+      <div className="bg-muted border border-border rounded-xl overflow-hidden shadow-2xl">
         {/* Toolbar */}
-        <div className="p-4 border-b border-[#1F1F1F] bg-[#050505] flex flex-col sm:flex-row gap-4 justify-between">
+        <div className="p-4 border-b border-border bg-background flex flex-col sm:flex-row gap-4 justify-between">
           <div className="relative w-full sm:w-96">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#71717A]" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input 
               type="text" 
               placeholder="Search documents by name or case..." 
-              className="w-full bg-[#18181B] border border-[#27272A] text-white text-[13px] rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-[#F97316]/50 focus:ring-1 focus:ring-[#F97316]/50 transition-all placeholder-[#71717A]"
+              className="w-full bg-muted border border-input text-foreground text-[13px] rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-ring focus:ring-1 focus:ring-ring transition-all placeholder-[#9CA3AF]"
             />
           </div>
-          <button className="flex items-center gap-2 px-4 py-2.5 bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-white rounded-lg font-medium transition-colors text-[13px]">
+          <button className="flex items-center gap-2 px-4 py-2.5 bg-muted hover:bg-muted border border-input text-foreground rounded-lg font-medium transition-colors text-[13px]">
             <Filter className="w-4 h-4" />
             Filters
           </button>
@@ -65,38 +65,38 @@ export default async function DocumentsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#1F1F1F] bg-[#050505]/50">
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">File Name</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Associated Case</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Size</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Status</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Date Added</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider text-right">Actions</th>
+              <tr className="border-b border-border bg-background/50">
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">File Name</th>
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Associated Case</th>
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Size</th>
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</th>
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Date Added</th>
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1F1F1F]">
+            <tbody className="divide-y divide-border">
               {documents && documents.length > 0 ? (
                 documents.map((doc) => (
-                  <tr key={doc.id} className="hover:bg-[#FFFFFF]/5 transition-colors group">
+                  <tr key={doc.id} className="hover:bg-muted/50 transition-colors group">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded bg-[#1F1F1F] border border-[#333333] flex items-center justify-center shrink-0">
-                          <FileText className="w-4 h-4 text-[#A1A1AA]" />
+                        <div className="w-9 h-9 rounded bg-muted border border-input flex items-center justify-center shrink-0">
+                          <FileText className="w-4 h-4 text-muted-foreground" />
                         </div>
                         <EditableFilename 
                           documentId={doc.id}
                           initialFilename={doc.filename}
-                          textClassName="font-medium text-[13px] text-white max-w-[200px] truncate block"
+                          textClassName="font-medium text-[13px] text-foreground max-w-[200px] truncate block"
                         />
                       </div>
                     </td>
                     <td className="p-4">
-                      <Link href={`/dashboard/matters/${doc.matter_id}`} className="text-[13px] text-[#E4E4E7] hover:text-[#F97316] transition-colors underline-offset-4 hover:underline line-clamp-1 max-w-[200px]">
+                      <Link href={`/dashboard/matters/${doc.matter_id}`} className="text-[13px] text-muted-foreground hover:text-primary transition-colors underline-offset-4 hover:underline line-clamp-1 max-w-[200px]">
                         {(doc.matters as any)?.title || 'Unknown Case'}
                       </Link>
                     </td>
                     <td className="p-4">
-                      <span className="text-[13px] text-[#A1A1AA]">
+                      <span className="text-[13px] text-muted-foreground">
                         {(doc.size / 1024 / 1024).toFixed(2)} MB
                       </span>
                     </td>
@@ -110,10 +110,10 @@ export default async function DocumentsPage() {
                       </span>
                     </td>
                     <td className="p-4">
-                      <div className="text-[13px] text-[#E4E4E7]">
+                      <div className="text-[13px] text-muted-foreground">
                         {format(new Date(doc.created_at), 'MMM d, yyyy')}
                       </div>
-                      <div className="text-xs text-[#71717A] mt-0.5">
+                      <div className="text-xs text-muted-foreground mt-0.5">
                         {formatDistanceToNow(new Date(doc.created_at))} ago
                       </div>
                     </td>
@@ -123,12 +123,12 @@ export default async function DocumentsPage() {
                           href={`/api/documents/download?path=${encodeURIComponent(doc.storage_path)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2 text-[#A1A1AA] hover:text-[#3B82F6] hover:bg-[#3B82F6]/10 rounded-lg transition-colors group-hover:opacity-100 opacity-50 sm:opacity-100"
+                          className="p-2 text-muted-foreground hover:text-blue-500 hover:bg-[#3B82F6]/10 rounded-lg transition-colors group-hover:opacity-100 opacity-50 sm:opacity-100"
                           title="Open in new tab"
                         >
                           <ExternalLink className="w-4 h-4" />
                         </a>
-                        <Link href={`?chat=${doc.id}&docName=${encodeURIComponent(doc.filename)}`} className="p-2 text-[#A1A1AA] hover:text-[#F97316] hover:bg-[#F97316]/10 rounded-lg transition-colors group-hover:opacity-100 opacity-50 sm:opacity-100" title="Chat with Document">
+                        <Link href={`?chat=${doc.id}&docName=${encodeURIComponent(doc.filename)}`} className="p-2 text-muted-foreground hover:text-primary hover:bg-muted rounded-lg transition-colors group-hover:opacity-100 opacity-50 sm:opacity-100" title="Chat with Document">
                           <MessageSquare className="w-4 h-4" />
                         </Link>
                         <DeleteDocumentButton 
@@ -142,7 +142,7 @@ export default async function DocumentsPage() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-[#A1A1AA]">
+                  <td colSpan={6} className="p-8 text-center text-muted-foreground">
                     No documents uploaded yet.
                   </td>
                 </tr>

@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
@@ -12,8 +11,9 @@ import {
   Users, 
   Settings,
   LogOut,
-  ChevronDown,
+  ChevronsUpDown,
   PenTool,
+  Search,
   Menu,
   X
 } from 'lucide-react';
@@ -22,16 +22,22 @@ const navItems = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Cases', href: '/dashboard/matters', icon: Briefcase },
   { name: 'Documents', href: '/dashboard/documents', icon: FileText },
-  { name: 'Document Studio', href: '/dashboard/document-studio', icon: PenTool },
+  { name: 'Studio', href: '/dashboard/document-studio', icon: PenTool },
   { name: 'Clients', href: '/dashboard/clients', icon: Users },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
 
-export default function Sidebar({ userName = 'User', initials = 'U' }: { userName?: string, initials?: string }) {
+export default function Sidebar({ userName = 'User', initials = 'U', tier = 'Free' }: { userName?: string, initials?: string, tier?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -43,16 +49,22 @@ export default function Sidebar({ userName = 'User', initials = 'U' }: { userNam
     return null;
   }
 
+  if (!mounted) return null;
+
+  const filteredItems = navItems.filter(item => 
+    item.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <>
       {/* Mobile Hamburger Button */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-14 bg-[#050505] border-b border-[#1F1F1F] z-40 flex items-center px-4">
-        <button onClick={() => setIsMobileOpen(true)} className="text-[#A1A1AA] hover:text-white p-2 -ml-2">
+      <div className="md:hidden fixed top-0 left-0 right-0 h-14 bg-background border-b border-border z-40 flex items-center px-4">
+        <button onClick={() => setIsMobileOpen(true)} className="text-muted-foreground hover:text-foreground p-2 -ml-2">
           <Menu className="w-5 h-5" />
         </button>
         <div className="flex items-center ml-2">
-          <div className="w-6 h-6 bg-[#F97316] rounded flex items-center justify-center text-white font-bold text-[10px] mr-2">S</div>
-          <span className="text-[13px] font-semibold tracking-wide text-white">Specter Legal</span>
+          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-medium text-[10px] mr-2">S</div>
+          <span className="text-[14px] font-medium tracking-tight text-foreground">Specter Legal</span>
         </div>
       </div>
 
@@ -64,63 +76,81 @@ export default function Sidebar({ userName = 'User', initials = 'U' }: { userNam
         />
       )}
 
-      <aside className={`fixed md:sticky top-0 left-0 h-screen w-60 bg-[#050505] border-r border-[#1F1F1F] flex flex-col shrink-0 z-50 transition-transform duration-300 ease-in-out ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
-        {/* Workspace Selector */}
-        <div className="h-14 flex items-center justify-between px-4 border-b border-[#1F1F1F]">
-          <div className="flex items-center cursor-pointer hover:opacity-80 transition-opacity">
-            <div className="w-7 h-7 bg-[#F97316] rounded-md flex items-center justify-center text-white font-bold text-xs mr-3 shadow-[0_0_15px_rgba(249,115,22,0.3)]">
-              S
+      <aside className={`fixed md:sticky top-0 left-0 h-screen w-64 bg-background border-r border-border flex flex-col shrink-0 z-50 transition-transform duration-300 ease-in-out ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+        
+        {/* Top Section (Workspace & Search) */}
+        <div className="p-4 space-y-4">
+          <div className="flex items-center justify-between cursor-pointer hover:bg-muted p-1.5 -mx-1.5 rounded-lg transition-colors">
+            <div className="flex items-center gap-3">
+              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-[10px] text-white font-medium">
+                S
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[14px] font-medium text-foreground tracking-tight line-clamp-1">{userName.split(' ')[0]}</span>
+                <span className="px-1.5 py-0.5 rounded-md bg-muted text-foreground text-[10px] font-medium border border-border">{tier}</span>
+              </div>
             </div>
-            <div>
-              <h2 className="text-[#FFFFFF] text-[13px] font-semibold tracking-wide">Specter Legal</h2>
-              <p className="text-[#A1A1AA] text-[11px]">Workspace</p>
+            <ChevronsUpDown className="w-4 h-4 text-muted-foreground shrink-0" />
+          </div>
+
+          <div className="relative group">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-foreground transition-colors" />
+            <input 
+              type="text" 
+              placeholder="Find..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-transparent border border-border rounded-md pl-9 pr-8 py-1.5 text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring focus:ring-1 transition-all"
+            />
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 border border-border rounded px-1.5 py-0.5 text-[10px] text-muted-foreground font-medium bg-muted/50 pointer-events-none">
+              F
             </div>
           </div>
-          <button onClick={() => setIsMobileOpen(false)} className="md:hidden text-[#A1A1AA] hover:text-white p-1">
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
-        <div className="px-3 mb-2 text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
-          Menu
-        </div>
-        {navItems.map((item) => {
-          const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={`flex items-center px-3 py-2 rounded-md text-[13px] font-medium transition-all duration-200 group ${
-                isActive 
-                  ? 'bg-[#F97316]/10 text-[#F97316]' 
-                  : 'text-[#A1A1AA] hover:bg-[#FFFFFF]/5 hover:text-[#FFFFFF]'
-              }`}
-            >
-              <item.icon className={`w-5 h-5 mr-3 ${isActive ? 'text-[#F97316]' : 'text-[#A1A1AA] group-hover:text-[#FFFFFF]'}`} />
-              {item.name}
-            </Link>
-          );
-        })}
-      </nav>
+        {/* Navigation */}
+        <nav className="flex-1 px-3 space-y-1.5 overflow-y-auto">
+          {filteredItems.length > 0 ? (
+            filteredItems.map((item) => {
+              const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={`flex items-center px-2.5 py-1.5 rounded-md text-[14px] font-medium transition-colors ${
+                    isActive 
+                      ? 'bg-muted text-foreground' 
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  }`}
+                >
+                  <item.icon className={`w-[18px] h-[18px] mr-3 shrink-0 ${isActive ? 'text-foreground' : 'text-muted-foreground'}`} />
+                  {item.name}
+                </Link>
+              );
+            })
+          ) : (
+            <div className="px-3 py-4 text-[13px] text-muted-foreground text-center">
+              No results found
+            </div>
+          )}
+        </nav>
 
-      {/* User Profile */}
-      <div className="p-4 border-t border-[#1F1F1F]">
-        <div 
-          className="flex items-center p-2 rounded-lg hover:bg-[#FFFFFF]/5 cursor-pointer transition-colors"
-          onClick={handleLogout}
-        >
-          <div className="w-8 h-8 rounded-full bg-[#1F1F1F] flex items-center justify-center text-[#FFFFFF] text-[13px] font-medium border border-[#333333]">
-            {initials}
+        {/* User Profile Footer */}
+        <div className="p-3 border-t border-border">
+          <div 
+            className="flex items-center p-2 rounded-lg hover:bg-muted cursor-pointer transition-colors"
+            onClick={handleLogout}
+          >
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center text-white text-[13px] font-medium border border-input shrink-0">
+              {initials}
+            </div>
+            <div className="ml-3 flex-1 overflow-hidden">
+              <p className="text-[14px] font-medium text-foreground truncate">{userName}</p>
+              <p className="text-[12px] text-muted-foreground truncate">Logout</p>
+            </div>
+            <LogOut className="w-4 h-4 text-muted-foreground shrink-0 ml-2" />
           </div>
-          <div className="ml-3 flex-1 overflow-hidden">
-            <p className="text-[13px] font-medium text-[#FFFFFF] truncate">{userName}</p>
-            <p className="text-[11px] text-[#A1A1AA] truncate">Managing Partner</p>
-          </div>
-          <LogOut className="w-4 h-4 text-[#A1A1AA] hover:text-[#FFFFFF] transition-colors shrink-0 ml-2" />
         </div>
-      </div>
       </aside>
     </>
   );

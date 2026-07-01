@@ -60,7 +60,7 @@ export default function DeleteMatterButton({
     <button 
       disabled={isPending}
       onClick={handleDelete}
-      className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-[#A1A1AA] hover:text-red-500 hover:bg-red-500/10 transition-colors ${isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+      className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors ${isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
       title="Delete Case"
     >
       {isPending ? (

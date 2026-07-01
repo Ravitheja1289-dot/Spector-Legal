@@ -53,16 +53,16 @@ export default function SettingsClient({ initialData }: { initialData: any }) {
               onClick={() => setActiveTabId(tab.id)}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all group ${
                 isActive 
-                  ? 'bg-[#F97316]/10 text-[#F97316] border border-[#F97316]/20' 
-                  : 'text-[#A1A1AA] hover:bg-[#18181B] hover:text-white border border-transparent'
+                  ? 'bg-muted text-primary border border-input' 
+                  : 'text-muted-foreground hover:bg-muted hover:text-primary border border-transparent'
               }`}
             >
               <div className="flex items-center gap-3">
-                <Icon className={`w-4 h-4 ${isActive ? 'text-[#F97316]' : 'text-[#71717A] group-hover:text-white transition-colors'}`} />
+                <Icon className={`w-4 h-4 ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-primary transition-colors'}`} />
                 {tab.label}
               </div>
               {isActive && (
-                <ChevronRight className="w-3.5 h-3.5 text-[#F97316] animate-in slide-in-from-left-1" />
+                <ChevronRight className="w-3.5 h-3.5 text-primary animate-in slide-in-from-left-1" />
               )}
             </button>
           );

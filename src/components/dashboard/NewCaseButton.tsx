@@ -29,7 +29,7 @@ export default function NewCaseButton({ canCreate, className }: { canCreate: boo
   return (
     <button 
       onClick={handleClick}
-      className={className || "flex items-center gap-2 px-3 py-2 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg text-[13px] font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)]"}
+      className={className || "flex items-center gap-2 px-3 py-2 bg-primary hover:-translate-y-[1px] hover:shadow-md hover:ring-1 hover:ring-foreground/20 transition-all duration-300 text-primary-foreground rounded-lg text-[13px] font-medium transition-colors shadow-[0_4px_12px_rgba(0,0,0,0.08)]"}
     >
       <Plus className="w-4 h-4" />
       New Case

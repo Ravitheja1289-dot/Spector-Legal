@@ -121,11 +121,11 @@ export default async function SettingsPage() {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
-            <Settings className="w-6 h-6 text-[#F97316]" />
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
+            <Settings className="w-6 h-6 text-primary" />
             Settings
           </h1>
-          <p className="text-[#A1A1AA] text-[13px] mt-1 max-w-2xl leading-relaxed">
+          <p className="text-muted-foreground text-[13px] mt-1 max-w-2xl leading-relaxed">
             Manage your workspace, security, AI, integrations and firm preferences.
           </p>
         </div>

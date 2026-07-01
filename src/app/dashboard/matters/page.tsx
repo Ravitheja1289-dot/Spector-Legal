@@ -57,27 +57,27 @@ export default async function MattersPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white flex items-center gap-3">
-            <Briefcase className="w-8 h-8 text-[#F97316]" />
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-3">
+            <Briefcase className="w-8 h-8 text-primary" />
             Active Cases
           </h1>
-          <p className="text-[#A1A1AA] mt-1">Manage and track your open cases and legal projects.</p>
+          <p className="text-muted-foreground mt-1">Manage and track your open cases and legal projects.</p>
         </div>
-        <NewCaseButton canCreate={canCreateCase} className="flex items-center gap-2 px-4 py-2.5 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg font-medium transition-colors shadow-[0_0_15px_rgba(249,115,22,0.2)]" />
+        <NewCaseButton canCreate={canCreateCase} className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:-translate-y-[1px] hover:shadow-md hover:ring-1 hover:ring-foreground/20 transition-all duration-300 text-primary-foreground rounded-lg font-medium transition-colors shadow-[0_4px_12px_rgba(0,0,0,0.08)]" />
       </div>
 
-      <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-2xl">
+      <div className="bg-muted border border-border rounded-xl overflow-hidden shadow-2xl">
         {/* Toolbar */}
-        <div className="p-4 border-b border-[#1F1F1F] bg-[#050505] flex flex-col sm:flex-row gap-4 justify-between">
+        <div className="p-4 border-b border-border bg-background flex flex-col sm:flex-row gap-4 justify-between">
           <div className="relative w-full sm:w-96">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#71717A]" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input 
               type="text" 
-              placeholder="Search matters by title or client..." 
-              className="w-full bg-[#18181B] border border-[#27272A] text-white text-[13px] rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-[#F97316]/50 focus:ring-1 focus:ring-[#F97316]/50 transition-all placeholder-[#71717A]"
+              placeholder="Search cases by title or client..." 
+              className="w-full bg-muted border border-input text-foreground text-[13px] rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-ring focus:ring-1 focus:ring-ring transition-all placeholder-[#9CA3AF]"
             />
           </div>
-          <button className="flex items-center gap-2 px-4 py-2.5 bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-white rounded-lg font-medium transition-colors text-[13px]">
+          <button className="flex items-center gap-2 px-4 py-2.5 bg-muted hover:bg-muted border border-input text-foreground rounded-lg font-medium transition-colors text-[13px]">
             <Filter className="w-4 h-4" />
             Filters
           </button>
@@ -87,47 +87,47 @@ export default async function MattersPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#1F1F1F] bg-[#050505]/50">
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Matter Title</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Client</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Type</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Documents</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">Opened</th>
-                <th className="p-4 text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider text-right">Delete</th>
+              <tr className="border-b border-border bg-background/50">
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Case Title</th>
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Client</th>
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Type</th>
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Documents</th>
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Opened</th>
+                <th className="p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">Delete</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1F1F1F]">
+            <tbody className="divide-y divide-border">
               {matters && matters.length > 0 ? (
                 matters.map((matter) => (
-                  <tr key={matter.id} className="hover:bg-[#FFFFFF]/5 transition-colors group relative">
+                  <tr key={matter.id} className="hover:bg-muted/50 transition-colors group relative">
                     <td className="p-4">
-                      <Link href={`/dashboard/matters/${matter.id}`} className="font-semibold text-white hover:text-[#F97316] transition-colors block after:absolute after:inset-0">
+                      <Link href={`/dashboard/matters/${matter.id}`} className="font-semibold text-foreground hover:text-primary transition-colors block after:absolute after:inset-0">
                         {matter.title}
                       </Link>
-                      <div className="text-xs text-[#71717A] mt-1 line-clamp-1">{matter.description || 'No description provided'}</div>
+                      <div className="text-xs text-muted-foreground mt-1 line-clamp-1">{matter.description || 'No description provided'}</div>
                     </td>
                     <td className="p-4">
-                      <div className="flex items-center gap-2 text-[13px] text-[#E4E4E7]">
-                        <Users className="w-4 h-4 text-[#A1A1AA]" />
+                      <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
+                        <Users className="w-4 h-4 text-muted-foreground" />
                         {matter.client_name || 'N/A'}
                       </div>
                     </td>
                     <td className="p-4">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-[#1F1F1F] text-[#E4E4E7] border border-[#333333]">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-muted text-muted-foreground border border-input">
                         {matter.matter_type || 'General'}
                       </span>
                     </td>
                     <td className="p-4">
-                      <div className="flex items-center gap-2 text-[13px] text-[#A1A1AA]">
+                      <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
                         <FileText className="w-4 h-4" />
                         {matter.documents?.[0]?.count || 0} Files
                       </div>
                     </td>
                     <td className="p-4">
-                      <div className="text-[13px] text-[#E4E4E7]">
+                      <div className="text-[13px] text-muted-foreground">
                         {format(new Date(matter.created_at), 'MMM d, yyyy')}
                       </div>
-                      <div className="text-xs text-[#71717A] flex items-center gap-1 mt-0.5">
+                      <div className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                         <Clock className="w-3 h-3" />
                         {formatDistanceToNow(new Date(matter.created_at))} ago
                       </div>
@@ -141,12 +141,12 @@ export default async function MattersPage() {
                 <tr>
                   <td colSpan={6} className="p-16">
                     <div className="flex flex-col items-center justify-center text-center">
-                      <div className="w-16 h-16 rounded-2xl bg-[#1F1F1F]/50 border border-[#27272A] flex items-center justify-center mb-4">
-                        <Briefcase className="w-8 h-8 text-[#52525B]" />
+                      <div className="w-16 h-16 rounded-2xl bg-muted/50 border border-input flex items-center justify-center mb-4">
+                        <Briefcase className="w-8 h-8 text-muted-foreground" />
                       </div>
-                      <h4 className="text-[14px] font-medium text-white mb-1">No Active Cases</h4>
-                      <p className="text-[#A1A1AA] text-[13px] max-w-[250px] mb-6">Create a new case to organize your documents and collaborate.</p>
-                      <NewCaseButton canCreate={canCreateCase} className="flex items-center gap-2 px-4 py-2 bg-[#18181B] hover:bg-[#27272A] text-white border border-[#27272A] rounded-lg text-[13px] font-medium transition-all hover:scale-[1.02] active:scale-95" />
+                      <h4 className="text-[14px] font-medium text-foreground mb-1">No Active Cases</h4>
+                      <p className="text-muted-foreground text-[13px] max-w-[250px] mb-6">Create a new case to organize your documents and collaborate.</p>
+                      <NewCaseButton canCreate={canCreateCase} className="flex items-center gap-2 px-4 py-2 bg-muted hover:bg-muted text-foreground border border-input rounded-lg text-[13px] font-medium transition-all hover:scale-[1.02] active:scale-95" />
                     </div>
                   </td>
                 </tr>

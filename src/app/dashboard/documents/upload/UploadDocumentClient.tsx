@@ -32,7 +32,7 @@ function UploadForm({ matters, tier = 'free', actualDocsCount = 0, actualStorage
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !matterId) {
-      if (!matterId) toast.error('Please select a matter first before uploading files.');
+      if (!matterId) toast.error('Please Select a case first before uploading files.');
       return;
     }
 
@@ -231,14 +231,14 @@ function UploadForm({ matters, tier = 'free', actualDocsCount = 0, actualStorage
   return (
     <div className="space-y-8">
       {/* Target Case Selection */}
-      <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl p-6">
-        <h2 className="text-lg font-medium text-white mb-4">Select Case</h2>
+      <div className="bg-muted border border-border rounded-xl p-6">
+        <h2 className="text-lg font-medium text-foreground mb-4">Select Case</h2>
         <div className="max-w-md">
           <Select value={matterId} onValueChange={(val) => setMatterId(val || '')} disabled={isProcessing}>
-            <SelectTrigger className="w-full bg-[#18181B] border-[#27272A] text-white">
-              <SelectValue placeholder="Choose a matter for these documents" />
+            <SelectTrigger className="w-full bg-background border-input text-foreground">
+              <SelectValue placeholder="Choose a case for these documents" />
             </SelectTrigger>
-            <SelectContent className="bg-[#18181B] border-[#27272A] text-white">
+            <SelectContent className="bg-background border-input text-foreground">
               {matters.map((matter) => {
                 let displayName = matter.title;
                 if (matter.client_name) {
@@ -268,8 +268,8 @@ function UploadForm({ matters, tier = 'free', actualDocsCount = 0, actualStorage
 
       {/* Upload Area */}
       {matterId && (
-        <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl p-6">
-          <h2 className="text-lg font-medium text-white mb-4">Select Files</h2>
+        <div className="bg-muted border border-border rounded-xl p-6">
+          <h2 className="text-lg font-medium text-foreground mb-4">Select Files</h2>
           <div className="relative group">
             <input
               type="file"
@@ -279,38 +279,38 @@ function UploadForm({ matters, tier = 'free', actualDocsCount = 0, actualStorage
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 disabled:cursor-not-allowed"
               accept=".pdf,.doc,.docx,image/*"
             />
-            <div className={`border-2 border-dashed border-[#333333] rounded-xl p-12 text-center transition-all ${!isProcessing && 'group-hover:border-[#F97316]/50 group-hover:bg-[#F97316]/5'}`}>
-              <Upload className={`w-10 h-10 mx-auto mb-4 ${!isProcessing ? 'text-[#A1A1AA] group-hover:text-[#F97316] transition-colors' : 'text-[#333333]'}`} />
-              <p className="text-white font-medium mb-1">Drop files here or click to browse</p>
-              <p className="text-[#A1A1AA] text-sm">Supports PDF, DOCX, JPG, PNG up to 50MB</p>
+            <div className={`border-2 border-dashed border-input rounded-xl p-12 text-center transition-all ${!isProcessing && 'group-hover:border-black/50 group-hover:bg-muted/50'}`}>
+              <Upload className={`w-10 h-10 mx-auto mb-4 ${!isProcessing ? 'text-muted-foreground group-hover:text-primary transition-colors' : 'text-[#D1D5DB]'}`} />
+              <p className="text-foreground font-medium mb-1">Drop files here or click to browse</p>
+              <p className="text-muted-foreground text-sm">Supports PDF, DOCX, JPG, PNG up to 50MB</p>
             </div>
           </div>
 
           {/* Uploaded Files List */}
           {uploadedFiles.length > 0 && (
             <div className="mt-8 space-y-3">
-              <h3 className="text-sm font-medium text-white mb-4">Upload Progress</h3>
+              <h3 className="text-sm font-medium text-foreground mb-4">Upload Progress</h3>
               {uploadedFiles.map((file, index) => (
-                <div key={index} className="bg-[#18181B] border border-[#27272A] rounded-lg p-4">
+                <div key={index} className="bg-muted border border-input rounded-lg p-4">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
-                      <File className="w-4 h-4 text-[#A1A1AA]" />
-                      <span className="text-sm font-medium text-white truncate max-w-[200px] sm:max-w-xs">{file.name}</span>
-                      <span className="text-xs text-[#71717A]">{file.size}</span>
+                      <File className="w-4 h-4 text-muted-foreground" />
+                      <span className="text-sm font-medium text-foreground truncate max-w-[200px] sm:max-w-xs">{file.name}</span>
+                      <span className="text-xs text-muted-foreground">{file.size}</span>
                     </div>
                     {file.complete ? (
                       <CheckCircle2 className="w-4 h-4 text-green-500" />
                     ) : file.error ? (
                       <AlertCircle className="w-4 h-4 text-red-500" />
                     ) : (
-                      <span className="text-xs font-medium text-[#F97316]">{Math.round(file.progress)}%</span>
+                      <span className="text-xs font-medium text-primary">{Math.round(file.progress)}%</span>
                     )}
                   </div>
                   
                   {!file.complete && !file.error && (
-                    <div className="h-1.5 w-full bg-[#27272A] rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full bg-[#D1D5DB] rounded-full overflow-hidden">
                       <div 
-                        className="h-full bg-[#F97316] transition-all duration-300"
+                        className="h-full bg-primary transition-all duration-300"
                         style={{ width: `${file.progress}%` }}
                       />
                     </div>
@@ -329,7 +329,7 @@ function UploadForm({ matters, tier = 'free', actualDocsCount = 0, actualStorage
               <button
                 onClick={handleFinishAndAnalyze}
                 disabled={isProcessing || !uploadedFiles.every(f => f.complete || f.error)}
-                className="px-6 py-3 bg-[#F97316] hover:bg-[#EA580C] disabled:bg-[#F97316]/50 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+                className="px-6 py-3 bg-primary hover:-translate-y-[1px] hover:shadow-md hover:ring-1 hover:ring-foreground/20 transition-all duration-300 disabled:bg-primary/50 disabled:cursor-not-allowed text-primary-foreground rounded-lg font-medium transition-colors flex items-center gap-2"
               >
                 {isProcessing ? (
                   <>
@@ -350,14 +350,14 @@ function UploadForm({ matters, tier = 'free', actualDocsCount = 0, actualStorage
 
 function UploadFormSkeleton() {
   return (
-    <div className="bg-[#0A0A0A] border border-[#1F1F1F] rounded-xl overflow-hidden shadow-2xl animate-pulse">
-      <div className="p-6 border-b border-[#1F1F1F] bg-[#050505]">
-        <div className="h-4 bg-[#1F1F1F] rounded w-1/4 mb-2"></div>
-        <div className="h-3 bg-[#1F1F1F] rounded w-1/3"></div>
+    <div className="bg-muted border border-border rounded-xl overflow-hidden shadow-2xl animate-pulse">
+      <div className="p-6 border-b border-border bg-background">
+        <div className="h-4 bg-muted rounded w-1/4 mb-2"></div>
+        <div className="h-3 bg-muted rounded w-1/3"></div>
       </div>
       <div className="p-6">
-        <div className="w-full h-32 border-2 border-dashed border-[#1F1F1F] rounded-xl bg-[#0A0A0A] mb-6"></div>
-        <div className="h-10 bg-[#1F1F1F] rounded w-full"></div>
+        <div className="w-full h-32 border-2 border-dashed border-border rounded-xl bg-muted mb-6"></div>
+        <div className="h-10 bg-muted rounded w-full"></div>
       </div>
     </div>
   );
