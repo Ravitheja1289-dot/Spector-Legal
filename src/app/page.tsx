@@ -56,7 +56,7 @@ export default function Home() {
     <div className="flex flex-col md:flex-row h-[100dvh] w-screen overflow-hidden bg-background text-foreground font-sans selection:bg-black/10 selection:text-foreground">
       
       {/* Left Panel - Brand / Visual */}
-      <div className="hidden md:flex relative flex-col md:w-3/5 lg:w-[60%] h-full bg-black p-12 lg:p-16 overflow-hidden">
+      <div className="hidden md:flex relative flex-col md:w-3/5 lg:w-[60%] h-full bg-black p-12 lg:p-16 overflow-hidden bg-[linear-gradient(to_right,#8080801a_1px,transparent_1px),linear-gradient(to_bottom,#8080801a_1px,transparent_1px)] bg-[size:20px_20px]">
         
         {/* Abstract Background Elements */}
         <AbstractBackground />
