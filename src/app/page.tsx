@@ -90,9 +90,20 @@ export default function Home() {
             <h1 className="text-4xl lg:text-5xl font-semibold text-foreground tracking-tight leading-[1.15] mb-6">
               The AI-Powered Legal <br/><span className="text-muted-foreground">Operating System</span>
             </h1>
-            <p className="text-muted-foreground text-lg leading-relaxed max-w-md">
+            <motion.p 
+              animate={{ 
+                scale: [1, 1.02, 1],
+                opacity: [0.8, 1, 0.8]
+              }}
+              transition={{
+                duration: 4,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+              className="text-muted-foreground text-lg leading-relaxed max-w-md"
+            >
               Manage cases, organize documents, and extract critical insights from thousands of pages in seconds.
-            </p>
+            </motion.p>
           </motion.div>
         </div>
       </div>
