@@ -402,7 +402,7 @@ export default function OnboardingPage() {
       
       {/* STEP 1: Workspace Setup */}
       {step === 1 && (
-        <div className="min-h-screen h-[100dvh] w-screen overflow-hidden bg-background text-foreground flex flex-col items-center justify-center p-4 md:p-6 selection:bg-black/10 selection:text-foreground">
+        <div className="min-h-screen h-[100dvh] w-screen overflow-hidden bg-transparent text-foreground flex flex-col items-center justify-center p-4 md:p-6 selection:bg-black/10 selection:text-foreground">
           <div className="w-full max-w-xl bg-muted border border-border rounded-2xl p-6 md:p-10 shadow-2xl relative overflow-y-auto max-h-[100dvh] custom-scrollbar">
             {/* Subtle top accent line */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[2px] bg-gradient-to-r from-transparent via-[#111111] to-transparent opacity-10 rounded-t-2xl"></div>
@@ -490,7 +490,7 @@ export default function OnboardingPage() {
 
       {/* STEP 2: Create First Case */}
       {step === 2 && (
-        <div className="flex flex-col-reverse lg:flex-row h-[100dvh] w-screen overflow-hidden bg-background text-foreground selection:bg-black/10 selection:text-foreground">
+        <div className="flex flex-col-reverse lg:flex-row h-[100dvh] w-screen overflow-hidden bg-transparent text-foreground selection:bg-black/10 selection:text-foreground">
           {/* Left Panel: Form */}
           <div className="flex-1 lg:w-3/5 h-full overflow-y-auto custom-scrollbar px-6 py-12 lg:px-12 lg:pt-24 xl:px-16 xl:pt-32 relative">
             <div className="max-w-2xl w-full mx-auto">
@@ -665,7 +665,7 @@ export default function OnboardingPage() {
 
       {/* STEP 3: Upload First Document (Stub) */}
       {step === 3 && (
-        <div className="min-h-screen h-[100dvh] w-screen overflow-hidden bg-background text-foreground flex flex-col items-center justify-center p-4 md:p-6 selection:bg-black/10 selection:text-foreground">
+        <div className="min-h-screen h-[100dvh] w-screen overflow-hidden bg-transparent text-foreground flex flex-col items-center justify-center p-4 md:p-6 selection:bg-black/10 selection:text-foreground">
           <div className="w-full max-w-xl bg-muted border border-border rounded-2xl p-6 md:p-10 shadow-2xl relative text-center">
             {/* Subtle top accent line */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[2px] bg-gradient-to-r from-transparent via-[#111111] to-transparent opacity-10 rounded-t-2xl"></div>
@@ -747,7 +747,7 @@ export default function OnboardingPage() {
 
       {/* STEP 4: Analysis UI (Phase 5) */}
       {step === 4 && (
-        <div className="flex flex-col lg:flex-row h-[100dvh] w-screen overflow-hidden bg-background text-foreground selection:bg-black/10 selection:text-foreground">
+        <div className="flex flex-col lg:flex-row h-[100dvh] w-screen overflow-hidden bg-transparent text-foreground selection:bg-black/10 selection:text-foreground">
           
           {/* Left Panel: Pipeline */}
           <div className="flex-1 lg:w-1/2 h-full px-6 py-12 lg:p-20 relative flex flex-col justify-center">

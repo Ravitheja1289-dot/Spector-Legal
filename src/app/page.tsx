@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { createClient } from '@/utils/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import AbstractBackground from '@/components/3d/AbstractBackground';
 
 export default function Home() {
   const router = useRouter();
@@ -55,27 +56,10 @@ export default function Home() {
     <div className="flex flex-col md:flex-row h-[100dvh] w-screen overflow-hidden bg-background text-foreground font-sans selection:bg-black/10 selection:text-foreground">
       
       {/* Left Panel - Brand / Visual */}
-      <div className="hidden md:flex relative flex-col w-1/2 h-full bg-secondary p-12 lg:p-16 overflow-hidden">
+      <div className="hidden md:flex relative flex-col md:w-3/5 lg:w-[60%] h-full bg-black p-12 lg:p-16 overflow-hidden">
         
         {/* Abstract Background Elements */}
-        <div className="absolute inset-0 z-0">
-          {/* Subtle full-cover grid that fades softly at the very edges */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#00000008_1px,transparent_1px),linear-gradient(to_bottom,#00000008_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_100%_100%_at_50%_50%,#000_30%,transparent_100%)]"></div>
-          
-          <motion.div 
-            animate={{ 
-              scale: [1, 1.1, 1],
-              opacity: [0.4, 0.6, 0.4],
-              rotate: [0, 90, 0]
-            }}
-            transition={{ 
-              duration: 12, 
-              repeat: Infinity,
-              ease: "easeInOut" 
-            }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-white via-[#E5E7EB] to-[#F3F4F6] rounded-full blur-[130px] opacity-50 pointer-events-none"
-          />
-        </div>
+        <AbstractBackground />
 
         {/* Top Logo */}
         <div className="relative z-10 flex-none">
@@ -99,22 +83,22 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-background border border-border text-xs font-medium text-[#52525B] mb-8 shadow-sm">
-              <Sparkles className="w-3.5 h-3.5 text-[#52525B]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-background border border-border text-xs font-medium text-muted-foreground mb-8 shadow-sm">
+              <Sparkles className="w-3.5 h-3.5 text-muted-foreground" />
               <span className="text-foreground">Enterprise Grade Platform</span>
             </div>
             <h1 className="text-4xl lg:text-5xl font-semibold text-foreground tracking-tight leading-[1.15] mb-6">
-              The AI-Powered Legal <br/><span className="text-[#86868B]">Operating System</span>
+              The AI-Powered Legal <br/><span className="text-muted-foreground">Operating System</span>
             </h1>
-            <p className="text-[#52525B] text-lg leading-relaxed max-w-md">
-              Manage matters, organize documents, and extract critical insights from thousands of pages in seconds.
+            <p className="text-muted-foreground text-lg leading-relaxed max-w-md">
+              Manage cases, organize documents, and extract critical insights from thousands of pages in seconds.
             </p>
           </motion.div>
         </div>
       </div>
 
       {/* Right Panel - Auth Form */}
-      <div className="relative flex items-center justify-center w-full md:w-1/2 h-full bg-background border-l border-border z-10">
+      <div className="relative flex items-center justify-center w-full md:w-2/5 lg:w-[40%] h-full bg-background border-l border-border z-10">
         
         {/* Mobile Header (Hidden on Desktop) */}
         <div className="absolute top-8 left-8 md:hidden flex items-center gap-3">
