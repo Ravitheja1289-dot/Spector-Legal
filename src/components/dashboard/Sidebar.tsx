@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
 import { 
@@ -41,7 +42,7 @@ export default function Sidebar({ userName = 'User', initials = 'U', tier = 'Fre
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    router.push('/');
+    window.location.href = '/';
   };
 
   // Hide sidebar on specific case view
@@ -63,8 +64,14 @@ export default function Sidebar({ userName = 'User', initials = 'U', tier = 'Fre
           <Menu className="w-5 h-5" />
         </button>
         <div className="flex items-center ml-2">
-          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-medium text-[10px] mr-2">S</div>
-          <span className="text-[14px] font-medium tracking-tight text-foreground">Specter Legal</span>
+          <Image 
+            src="/logo-specter.png" 
+            alt="Specter Logo" 
+            width={200} 
+            height={200} 
+            className="w-32 h-auto object-contain -my-10 -ml-2"
+            priority
+          />
         </div>
       </div>
 
@@ -82,9 +89,14 @@ export default function Sidebar({ userName = 'User', initials = 'U', tier = 'Fre
         <div className="p-4 space-y-4">
           <div className="flex items-center justify-between cursor-pointer hover:bg-muted p-1.5 -mx-1.5 rounded-lg transition-colors">
             <div className="flex items-center gap-3">
-              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-[10px] text-white font-medium">
-                S
-              </div>
+              <Image 
+                src="/logo-s.png" 
+                alt="S" 
+                width={24} 
+                height={24} 
+                className="w-6 h-6 object-contain"
+                priority
+              />
               <div className="flex items-center gap-2">
                 <span className="text-[14px] font-medium text-foreground tracking-tight line-clamp-1">{userName.split(' ')[0]}</span>
                 <span className="px-1.5 py-0.5 rounded-md bg-muted text-foreground text-[10px] font-medium border border-border">{tier}</span>

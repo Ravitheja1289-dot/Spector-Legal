@@ -2,6 +2,7 @@ import Sidebar from '@/components/dashboard/Sidebar';
 import AIAssistantPanel from '@/components/dashboard/AIAssistantPanel';
 import { cookies } from 'next/headers';
 import { createClient } from '@/utils/supabase/server';
+import { redirect } from 'next/navigation';
 
 export const metadata = {
   title: 'Dashboard | Specter Legal OS',
@@ -17,6 +18,11 @@ export default async function DashboardLayout({
   const supabase = createClient(cookieStore);
   
   const { data: { user } } = await supabase.auth.getUser();
+  
+  if (!user) {
+    redirect('/');
+  }
+
   const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Legal Team';
   const initials = userName
     .split(' ')

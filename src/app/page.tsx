@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { createClient } from '@/utils/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -69,10 +70,14 @@ export default function Home() {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="flex items-center gap-3"
           >
-            <div className="w-8 h-8 bg-black rounded-md flex items-center justify-center shadow-md">
-              <div className="w-2.5 h-2.5 bg-background rounded-sm" />
-            </div>
-            <span className="text-xl font-medium tracking-tight text-foreground">Specter</span>
+            <Image 
+              src="/logo-specter.png" 
+              alt="Specter Logo" 
+              width={350} 
+              height={350} 
+              className="w-40 md:w-48 h-auto object-contain -my-12 -ml-3"
+              priority
+            />
           </motion.div>
         </div>
 
@@ -90,20 +95,9 @@ export default function Home() {
             <h1 className="text-4xl lg:text-5xl font-semibold text-foreground tracking-tight leading-[1.15] mb-6">
               The AI-Powered Legal <br/><span className="text-muted-foreground">Operating System</span>
             </h1>
-            <motion.p 
-              animate={{ 
-                scale: [1, 1.02, 1],
-                opacity: [0.8, 1, 0.8]
-              }}
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
-              className="text-muted-foreground text-lg leading-relaxed max-w-md"
-            >
+            <p className="text-muted-foreground text-lg leading-relaxed max-w-md">
               Manage cases, organize documents, and extract critical insights from thousands of pages in seconds.
-            </motion.p>
+            </p>
           </motion.div>
         </div>
       </div>
@@ -113,10 +107,14 @@ export default function Home() {
         
         {/* Mobile Header (Hidden on Desktop) */}
         <div className="absolute top-8 left-8 md:hidden flex items-center gap-3">
-          <div className="w-8 h-8 bg-black rounded-md flex items-center justify-center shadow-md">
-            <div className="w-2.5 h-2.5 bg-background rounded-sm" />
-          </div>
-          <span className="text-xl font-medium tracking-tight text-foreground">Specter</span>
+          <Image 
+            src="/logo-specter.png" 
+            alt="Specter Logo" 
+            width={250} 
+            height={250} 
+            className="w-32 h-auto object-contain -my-10 -ml-2"
+            priority
+          />
         </div>
 
         <div className="w-full max-w-[400px] px-8 md:px-0">
