@@ -35,14 +35,12 @@ def chat_with_matter(matter_id: str, question: str, document_id: str = None):
     org_id = None
     target_matter_id = matter_id
     if not target_matter_id and document_id:
-        doc_res = supabase.table('documents').select('matter_id, case_id').eq('id', document_id).execute()
+        doc_res = supabase.table('documents').select('matter_id').eq('id', document_id).execute()
         if doc_res.data:
-            target_matter_id = doc_res.data[0].get('matter_id') or doc_res.data[0].get('case_id')
+            target_matter_id = doc_res.data[0].get('matter_id')
             
     if target_matter_id:
         org_res = supabase.table("matters").select("organization_id").eq("id", target_matter_id).execute()
-        if not org_res.data:
-            org_res = supabase.table("cases").select("organization_id").eq("id", target_matter_id).execute()
         if org_res.data:
             org_id = org_res.data[0]["organization_id"]
             
