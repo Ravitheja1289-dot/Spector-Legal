@@ -87,7 +87,7 @@ export default function Sidebar({ userName = 'User', initials = 'U', tier = 'Fre
         
         {/* Top Section (Workspace & Search) */}
         <div className="p-4 space-y-4">
-          <div className="flex items-center justify-between cursor-pointer hover:bg-muted p-1.5 -mx-1.5 rounded-lg transition-colors">
+          <Link href="/dashboard/settings?tab=workspace" className="flex items-center justify-between cursor-pointer hover:bg-muted p-1.5 -mx-1.5 rounded-lg transition-colors">
             <div className="flex items-center gap-3">
               <Image 
                 src="/logo-s.png" 
@@ -103,7 +103,7 @@ export default function Sidebar({ userName = 'User', initials = 'U', tier = 'Fre
               </div>
             </div>
             <ChevronsUpDown className="w-4 h-4 text-muted-foreground shrink-0" />
-          </div>
+          </Link>
 
           <div className="relative group">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-foreground transition-colors" />
@@ -148,20 +148,23 @@ export default function Sidebar({ userName = 'User', initials = 'U', tier = 'Fre
         </nav>
 
         {/* User Profile Footer */}
-        <div className="p-3 border-t border-border">
-          <div 
-            className="flex items-center p-2 rounded-lg hover:bg-muted cursor-pointer transition-colors"
-            onClick={handleLogout}
-          >
+        <div className="p-3 border-t border-border flex items-center justify-between">
+          <Link href="/dashboard/settings" className="flex items-center p-2 rounded-lg hover:bg-muted cursor-pointer transition-colors flex-1 overflow-hidden">
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center text-white text-[13px] font-medium border border-input shrink-0">
               {initials}
             </div>
             <div className="ml-3 flex-1 overflow-hidden">
               <p className="text-[14px] font-medium text-foreground truncate">{userName}</p>
-              <p className="text-[12px] text-muted-foreground truncate">Logout</p>
+              <p className="text-[12px] text-muted-foreground truncate">{tier} Plan</p>
             </div>
-            <LogOut className="w-4 h-4 text-muted-foreground shrink-0 ml-2" />
-          </div>
+          </Link>
+          <button 
+            onClick={handleLogout}
+            title="Logout"
+            className="p-2 rounded-lg text-muted-foreground hover:bg-red-500/10 hover:text-red-500 transition-colors shrink-0"
+          >
+            <LogOut className="w-[18px] h-[18px]" />
+          </button>
         </div>
       </aside>
     </>

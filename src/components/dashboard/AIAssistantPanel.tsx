@@ -59,13 +59,14 @@ export default function AIAssistantPanel() {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) return;
         
-        const { data: orgData } = await supabase.from('organizations').select('id').eq('owner_id', user.id).single();
-        if (!orgData) return;
+        const { data: orgMember } = await supabase.from('organization_members').select('organization_id').eq('user_id', user.id).single();
+        if (!orgMember || !orgMember.organization_id) return;
+        const orgId = orgMember.organization_id;
         
-        const { data: subData } = await supabase.from('subscriptions').select('tier').eq('organization_id', orgData.id).single();
+        const { data: subData } = await supabase.from('subscriptions').select('tier').eq('organization_id', orgId).single();
         const tier = subData?.tier || 'free';
         
-        const { data: usageData } = await supabase.from('organization_usage').select('chat_messages_count, last_reset_date').eq('organization_id', orgData.id).single();
+        const { data: usageData } = await supabase.from('organization_usage').select('chat_messages_count, last_reset_date').eq('organization_id', orgId).single();
         
         let count = usageData?.chat_messages_count || 0;
         const lastResetStr = usageData?.last_reset_date;
@@ -110,7 +111,7 @@ export default function AIAssistantPanel() {
     if (!text.trim()) return;
     
     if (chatUsage.limit !== 'Unlimited' && chatUsage.count >= (chatUsage.limit as number)) {
-      toast.error(`Chat limit reached: Your plan allows up to ${chatUsage.limit} messages. Please upgrade to chat more.`);
+      toast.error(`Limit Reached: You have used ${chatUsage.count} out of ${chatUsage.limit} messages. Please upgrade to chat more.`);
       return;
     }
 

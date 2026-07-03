@@ -3,6 +3,8 @@ import { cookies } from 'next/headers';
 import { createClient } from '@/utils/supabase/server';
 import { Users, Search, Filter, Briefcase, Mail, Phone, ChevronRight } from 'lucide-react';
 import { formatDistanceToNow, format } from 'date-fns';
+import NewClientButton from '@/components/dashboard/NewClientButton';
+import { isLimitReached } from '@/utils/limits';
 
 export const metadata = {
   title: 'Clients | Specter Legal OS',
@@ -45,6 +47,31 @@ export default async function ClientsPage() {
     new Date(b.recentActivity).getTime() - new Date(a.recentActivity).getTime()
   );
 
+  const { data: { user } } = await supabase.auth.getUser();
+  let tier = 'free';
+  let actualClientsCount = clients.length;
+
+  if (user) {
+    const { data: orgMember } = await supabase
+      .from('organization_members')
+      .select('organization_id')
+      .eq('user_id', user.id)
+      .single();
+    
+    const orgId = orgMember?.organization_id;
+    
+    if (orgId) {
+      const { data: subData } = await supabase
+        .from('subscriptions')
+        .select('tier')
+        .eq('organization_id', orgId)
+        .single();
+      if (subData) tier = subData.tier;
+    }
+  }
+
+  const canCreateClient = !isLimitReached(tier, 'clients', actualClientsCount);
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -55,9 +82,7 @@ export default async function ClientsPage() {
           </h1>
           <p className="text-muted-foreground mt-1">View your book of business and associated cases.</p>
         </div>
-        <button className="flex items-center gap-2 px-4 py-2.5 bg-muted hover:-translate-y-[1px] hover:shadow-md hover:ring-1 hover:ring-foreground/20 transition-all duration-300 border border-input text-foreground rounded-lg font-medium transition-colors">
-          Add New Client
-        </button>
+        <NewClientButton canCreate={canCreateClient} />
       </div>
 
       <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">

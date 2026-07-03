@@ -8,7 +8,9 @@ export const metadata = {
   title: 'Settings | Specter Legal OS',
 };
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+  const { tab } = await searchParams;
+  const initialTab = typeof tab === 'string' ? tab : 'profile';
   const supabase = createClient(await cookies());
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -132,7 +134,7 @@ export default async function SettingsPage() {
       </div>
 
       {/* Main Client UI */}
-      <SettingsClient initialData={initialData} />
+      <SettingsClient initialData={initialData} initialTab={initialTab} />
 
     </div>
   );

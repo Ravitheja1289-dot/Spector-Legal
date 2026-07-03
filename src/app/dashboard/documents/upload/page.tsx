@@ -22,16 +22,17 @@ export default async function UploadDocumentPage() {
   let actualDocsCount = 0;
   let actualStorageMb = 0;
   if (user) {
-    const { data: orgData } = await supabase.from('organizations').select('id').eq('owner_id', user.id).single();
-    if (orgData) {
-      const { data: subData } = await supabase.from('subscriptions').select('tier').eq('organization_id', orgData.id).single();
+    const { data: orgMember } = await supabase.from('organization_members').select('organization_id').eq('user_id', user.id).single();
+    if (orgMember && orgMember.organization_id) {
+      const orgId = orgMember.organization_id;
+      const { data: subData } = await supabase.from('subscriptions').select('tier').eq('organization_id', orgId).single();
       if (subData) tier = subData.tier;
 
       // Fetch live documents count for this org
       const { count: docsCount, data: orgDocs } = await supabase
         .from('documents')
         .select('size, matters!inner(organization_id)', { count: 'exact' })
-        .eq('matters.organization_id', orgData.id);
+        .eq('matters.organization_id', orgId);
         
       if (docsCount !== null) actualDocsCount = docsCount;
       if (orgDocs) {

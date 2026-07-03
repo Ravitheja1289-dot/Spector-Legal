@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { upgradeSubscriptionToPro } from '@/app/dashboard/settings/actions';
 import { useRouter } from 'next/navigation';
+import { RazorpaySubscriptionButton } from '@/components/RazorpaySubscriptionButton';
 
 export default function BillingSettings({ initialData }: { initialData?: any }) {
   const router = useRouter();
@@ -12,56 +13,15 @@ export default function BillingSettings({ initialData }: { initialData?: any }) 
   
   const currentPlan = initialData?.subscription?.tier || 'free';
   const planDetails = {
-    'free': { price: '$0', desc: 'Up to 4 documents and 25 MB storage.' },
-    'pro': { price: '$99', desc: 'Advanced features and priority support.' },
-    'enterprise': { price: '$499', desc: 'Unlimited cases, full AI Document Studio access.' }
+    'free': { price: '₹0', desc: 'Up to 1 case, 4 documents and 10 chats.' },
+    'pro': { price: '₹1', desc: 'Up to 10 cases, 30 documents and 100 chats.' },
+    'enterprise': { price: '₹499', desc: 'Unlimited cases, full AI Document Studio access.' }
   };
   const planInfo = planDetails[currentPlan as keyof typeof planDetails] || planDetails['free'];
   const invoices: any[] = [];
 
   const handleUpgrade = async () => {
-    // Mock Razorpay integration
-    const options = {
-      key: "rzp_test_mock_key", // Enter the Key ID generated from the Dashboard
-      amount: "9900", // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
-      currency: "USD",
-      name: "Spector Legal OS",
-      description: "Upgrade to Pro Plan",
-      image: "https://specter.helition.com/logo.png",
-      handler: async function (response: any) {
-        setIsUpgrading(true);
-        try {
-          await upgradeSubscriptionToPro();
-          toast.success(`Payment successful! Welcome to Pro.`);
-          router.refresh();
-        } catch (e: any) {
-          toast.error(`Upgrade failed: ${e.message}`);
-        } finally {
-          setIsUpgrading(false);
-        }
-      },
-      prefill: {
-        name: "Ravi",
-        email: "ravi@example.com",
-        contact: "9999999999"
-      },
-      theme: {
-        color: "#F97316"
-      }
-    };
-    
-    // In a real app, you would load the Razorpay script dynamically
-    // Here we just simulate a successful payment instantly for demo purposes
-    setIsUpgrading(true);
-    try {
-      await upgradeSubscriptionToPro();
-      toast.success("Payment successful! Welcome to Pro.");
-      router.refresh();
-    } catch (e: any) {
-      toast.error(`Upgrade failed: ${e.message}`);
-    } finally {
-      setIsUpgrading(false);
-    }
+    // Moved to RazorpaySubscriptionButton logic
   };
 
   return (
@@ -111,10 +71,24 @@ export default function BillingSettings({ initialData }: { initialData?: any }) 
                 Update Payment
               </button>
               {currentPlan === 'free' ? (
-                <button onClick={handleUpgrade} disabled={isUpgrading} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:-translate-y-[1px] hover:shadow-md hover:ring-1 hover:ring-foreground/20 transition-all duration-300 text-primary-foreground rounded-lg text-[13px] font-medium transition-colors shadow-[0_4px_12px_rgba(0,0,0,0.08)] disabled:opacity-50 disabled:cursor-not-allowed">
-                  {isUpgrading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {isUpgrading ? 'Upgrading...' : 'Upgrade with Razorpay'}
-                </button>
+                <div className="flex-1 sm:flex-none">
+                  <RazorpaySubscriptionButton 
+                    planId={process.env.NEXT_PUBLIC_RAZORPAY_PRO_PLAN_ID!}
+                    onSuccess={async () => {
+                      toast.success("Payment successful! Please wait a moment while we upgrade your account...");
+                      // Wait a brief moment for the webhook to update Supabase
+                      setTimeout(() => {
+                        router.refresh();
+                        window.location.reload(); // Force full reload to update all contexts
+                      }, 2000);
+                    }}
+                    onError={(err: any) => {
+                      toast.error(`Upgrade failed: ${err.message || err.description || 'Unknown error'}`);
+                    }}
+                  >
+                    Upgrade with Razorpay
+                  </RazorpaySubscriptionButton>
+                </div>
               ) : (
                 <button className="flex-1 sm:flex-none px-4 py-2 bg-primary hover:-translate-y-[1px] hover:shadow-md hover:ring-1 hover:ring-foreground/20 transition-all duration-300 text-primary-foreground rounded-lg text-[13px] font-medium transition-colors shadow-[0_4px_12px_rgba(0,0,0,0.08)]">
                   Manage Plan
