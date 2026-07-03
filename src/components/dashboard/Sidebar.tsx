@@ -9,14 +9,14 @@ import {
   LayoutDashboard, 
   Briefcase, 
   FileText, 
-  Users, 
   Settings,
   LogOut,
   ChevronsUpDown,
   PenTool,
   Search,
   Menu,
-  X
+  X,
+  CalendarDays
 } from 'lucide-react';
 
 const navItems = [
@@ -24,7 +24,7 @@ const navItems = [
   { name: 'Cases', href: '/dashboard/matters', icon: Briefcase },
   { name: 'Documents', href: '/dashboard/documents', icon: FileText },
   { name: 'Studio', href: '/dashboard/document-studio', icon: PenTool },
-  { name: 'Clients', href: '/dashboard/clients', icon: Users },
+  { name: 'Calendar', href: '/dashboard/calendar', icon: CalendarDays },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
 
