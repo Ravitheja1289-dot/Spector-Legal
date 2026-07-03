@@ -12,10 +12,15 @@ export default function TemplatesSettings({ initialData }: { initialData?: any }
           <h2 className="text-xl font-semibold text-foreground tracking-tight">Template Configuration</h2>
           <p className="text-muted-foreground text-[13px] mt-1">Manage custom firm templates and logic routing.</p>
         </div>
-        <button className="flex items-center gap-2 px-4 py-2 bg-muted hover:bg-muted border border-input text-foreground rounded-lg text-[13px] font-medium transition-colors">
+        <a 
+          href="https://mail.google.com/mail/?view=cm&fs=1&to=contact@helition.com&su=Request%20for%20a%20new%20template&body=Please%20attach%20the%20file%20you%20want%20to%20upload%20as%20a%20template%20to%20this%20email.%20We%20will%20verify%20and%20add%20it%20as%20a%20feature."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2 px-4 py-2 bg-muted hover:bg-muted border border-input text-foreground rounded-lg text-[13px] font-medium transition-colors"
+        >
           <Upload className="w-4 h-4" />
-          Upload Template
-        </button>
+          Mail to Upload Template
+        </a>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
