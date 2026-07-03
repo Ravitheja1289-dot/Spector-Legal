@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/utils/supabase/server';
 import { cookies } from 'next/headers';
+import { logAuditAction } from '@/utils/audit';
 
 export async function POST(req: Request) {
   try {
@@ -69,6 +70,8 @@ export async function POST(req: Request) {
           tier: 'pro'
         });
     }
+
+    await logAuditAction(supabase, 'SUBSCRIPTION_VERIFIED', orgMember.organization_id, 'subscription', undefined);
 
     return NextResponse.json({ status: 'success' });
   } catch (error) {

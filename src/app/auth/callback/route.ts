@@ -25,6 +25,14 @@ export async function GET(request: Request) {
           
         if (orgs && orgs.length > 0) {
           finalNext = '/dashboard';
+          try {
+            await fetch(new URL('/api/documents/cleanup', request.url), {
+              method: 'POST',
+              body: JSON.stringify({ organizationId: orgs[0].organization_id })
+            });
+          } catch (e) {
+            console.error('Cleanup trigger error:', e);
+          }
         }
       }
 

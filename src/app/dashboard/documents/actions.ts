@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { createClient } from '@/utils/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { logAuditAction } from '@/utils/audit';
 
 export async function deleteDocument(id: string, storagePath: string) {
   // Use admin client to bypass RLS policies that might be blocking deletion
@@ -11,6 +12,14 @@ export async function deleteDocument(id: string, storagePath: string) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SECRET_KEY!
   );
+
+  // Get organization ID before deletion for audit logging
+  const { data: docInfo } = await supabaseAdmin
+    .from('documents')
+    .select('matters!inner(organization_id)')
+    .eq('id', id)
+    .single();
+  const orgId = (docInfo as any)?.matters?.organization_id;
 
   // 1. Delete the file from storage
   if (storagePath) {
@@ -35,6 +44,11 @@ export async function deleteDocument(id: string, storagePath: string) {
     throw new Error('Failed to delete document');
   }
 
+  if (orgId) {
+    const supabase = createClient(await cookies());
+    await logAuditAction(supabase, 'DOCUMENT_DELETED', orgId, 'document', id);
+  }
+
   revalidatePath('/dashboard/documents');
   revalidatePath('/dashboard/matters/[id]', 'page');
 }
@@ -45,6 +59,13 @@ export async function renameDocument(id: string, newFilename: string) {
     process.env.SUPABASE_SECRET_KEY!
   );
 
+  const { data: docInfo } = await supabaseAdmin
+    .from('documents')
+    .select('matters!inner(organization_id)')
+    .eq('id', id)
+    .single();
+  const orgId = (docInfo as any)?.matters?.organization_id;
+
   const { error: dbError } = await supabaseAdmin
     .from('documents')
     .update({ filename: newFilename })
@@ -53,6 +74,11 @@ export async function renameDocument(id: string, newFilename: string) {
   if (dbError) {
     console.error('Failed to rename document:', dbError);
     throw new Error('Failed to rename document');
+  }
+
+  if (orgId) {
+    const supabase = createClient(await cookies());
+    await logAuditAction(supabase, 'DOCUMENT_RENAMED', orgId, 'document', id, { newFilename });
   }
 
   revalidatePath('/dashboard/documents');
