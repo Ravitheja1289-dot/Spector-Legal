@@ -4,14 +4,14 @@ import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 
-export default function NewCaseButton({ canCreate, className }: { canCreate: boolean, className?: string }) {
+export default function NewCaseButton({ canCreate, currentCount, limit, className }: { canCreate: boolean, currentCount: number, limit: number | 'Unlimited', className?: string }) {
   const router = useRouter();
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     if (!canCreate) {
       toast("Case limit reached", {
-        description: "You have reached the maximum number of cases for your plan.",
+        description: `You have used ${currentCount} out of ${limit} cases. Please upgrade to create more.`,
         action: {
           label: "Upgrade",
           onClick: () => router.push('/dashboard/settings?tab=billing')

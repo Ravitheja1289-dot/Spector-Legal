@@ -30,8 +30,10 @@ const TABS = [
   { id: 'billing', label: 'Billing', icon: CreditCard, component: BillingSettings, description: 'View plans, usage, and invoices.' },
 ];
 
-export default function SettingsClient({ initialData }: { initialData: any }) {
-  const [activeTabId, setActiveTabId] = useState(TABS[0].id);
+export default function SettingsClient({ initialData, initialTab = 'profile' }: { initialData: any, initialTab?: string }) {
+  const [activeTabId, setActiveTabId] = useState(
+    TABS.find(t => t.id === initialTab) ? initialTab : TABS[0].id
+  );
 
   const activeTab = TABS.find(t => t.id === activeTabId) || TABS[0];
   const ActiveComponent = activeTab.component;

@@ -45,7 +45,7 @@ export default function OnboardingPage() {
 
   // --- Step 1 State ---
   const [role, setRole] = useState('Solo Lawyer');
-  const [workspaceName, setWorkspaceName] = useState('Ravi Legal Practice');
+  const [workspaceName, setWorkspaceName] = useState('');
   const [practiceArea, setPracticeArea] = useState('');
   const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false);
   const [organizationId, setOrganizationId] = useState<string | null>(null);

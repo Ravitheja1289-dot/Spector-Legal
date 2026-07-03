@@ -49,9 +49,9 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname === '/'
   ) {
     const { data: orgs } = await supabase
-      .from('organizations')
-      .select('id')
-      .eq('owner_id', user.id)
+      .from('organization_members')
+      .select('organization_id')
+      .eq('user_id', user.id)
       .limit(1);
 
     const url = request.nextUrl.clone()

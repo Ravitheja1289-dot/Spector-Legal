@@ -42,7 +42,7 @@ function UploadForm({ matters, tier = 'free', actualDocsCount = 0, actualStorage
     const allowedDocsLimit = getLimit(tier, 'documents');
     if (allowedDocsLimit !== 'Unlimited') {
       if (actualDocsCount + uploadedFiles.length + filesToUpload.length > (allowedDocsLimit as number)) {
-        toast.error(`Document limit reached: Your plan allows up to ${allowedDocsLimit} documents. Please upgrade to upload more.`);
+        toast.error(`Limit Reached: You have used ${actualDocsCount + uploadedFiles.length} out of ${allowedDocsLimit} documents. Please upgrade to upload more.`);
         return;
       }
     }
@@ -269,7 +269,14 @@ function UploadForm({ matters, tier = 'free', actualDocsCount = 0, actualStorage
       {/* Upload Area */}
       {matterId && (
         <div className="bg-muted border border-border rounded-xl p-6">
-          <h2 className="text-lg font-medium text-foreground mb-4">Select Files</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-medium text-foreground">Select Files</h2>
+            {getLimit(tier, 'documents') !== 'Unlimited' && (
+              <span className={`px-2.5 py-1 rounded-full text-[11px] font-medium border ${(actualDocsCount + uploadedFiles.length) >= (getLimit(tier, 'documents') as number) ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'bg-background text-muted-foreground border-input'}`}>
+                Documents used: {actualDocsCount + uploadedFiles.length} / {getLimit(tier, 'documents')}
+              </span>
+            )}
+          </div>
           <div className="relative group">
             <input
               type="file"

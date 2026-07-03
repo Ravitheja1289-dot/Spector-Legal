@@ -6,7 +6,7 @@ import { formatDistanceToNow, format } from 'date-fns';
 import DeleteMatterButton from '@/components/dashboard/DeleteMatterButton';
 import { deleteMatter } from './actions';
 import NewCaseButton from '@/components/dashboard/NewCaseButton';
-import { isLimitReached } from '@/utils/limits';
+import { isLimitReached, getLimit } from '@/utils/limits';
 
 export const metadata = {
   title: 'Cases | Specter Legal OS',
@@ -52,6 +52,7 @@ export default async function MattersPage() {
   }
 
   const canCreateCase = !isLimitReached(tier, 'cases', actualCasesCount);
+  const casesLimit = getLimit(tier, 'cases');
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -63,7 +64,7 @@ export default async function MattersPage() {
           </h1>
           <p className="text-muted-foreground mt-1">Manage and track your open cases and legal projects.</p>
         </div>
-        <NewCaseButton canCreate={canCreateCase} className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:-translate-y-[1px] hover:shadow-md hover:ring-1 hover:ring-foreground/20 transition-all duration-300 text-primary-foreground rounded-lg font-medium transition-colors shadow-[0_4px_12px_rgba(0,0,0,0.08)]" />
+        <NewCaseButton canCreate={canCreateCase} currentCount={actualCasesCount} limit={casesLimit} className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:-translate-y-[1px] hover:shadow-md hover:ring-1 hover:ring-foreground/20 transition-all duration-300 text-primary-foreground rounded-lg font-medium transition-colors shadow-[0_4px_12px_rgba(0,0,0,0.08)]" />
       </div>
 
       <div className="bg-muted border border-border rounded-xl overflow-hidden shadow-2xl">
@@ -146,7 +147,7 @@ export default async function MattersPage() {
                       </div>
                       <h4 className="text-[14px] font-medium text-foreground mb-1">No Active Cases</h4>
                       <p className="text-muted-foreground text-[13px] max-w-[250px] mb-6">Create a new case to organize your documents and collaborate.</p>
-                      <NewCaseButton canCreate={canCreateCase} className="flex items-center gap-2 px-4 py-2 bg-muted hover:bg-muted text-foreground border border-input rounded-lg text-[13px] font-medium transition-all hover:scale-[1.02] active:scale-95" />
+                      <NewCaseButton canCreate={canCreateCase} currentCount={actualCasesCount} limit={casesLimit} className="flex items-center gap-2 px-4 py-2 bg-muted hover:bg-muted text-foreground border border-input rounded-lg text-[13px] font-medium transition-all hover:scale-[1.02] active:scale-95" />
                     </div>
                   </td>
                 </tr>

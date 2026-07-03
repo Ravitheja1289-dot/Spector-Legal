@@ -18,9 +18,9 @@ export async function GET(request: Request) {
       // If user is supposed to go to onboarding, check if they already have an organization
       if (finalNext === '/onboarding' && data?.session?.user?.id) {
         const { data: orgs } = await supabase
-          .from('organizations')
-          .select('id')
-          .eq('owner_id', data.session.user.id)
+          .from('organization_members')
+          .select('organization_id')
+          .eq('user_id', data.session.user.id)
           .limit(1);
           
         if (orgs && orgs.length > 0) {
