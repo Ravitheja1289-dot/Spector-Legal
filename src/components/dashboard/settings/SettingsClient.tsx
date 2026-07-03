@@ -13,21 +13,19 @@ import {
 } from 'lucide-react';
 
 import ProfileSettings from './tabs/ProfileSettings';
-import WorkspaceSettings from './tabs/WorkspaceSettings';
-import TeamSettings from './tabs/TeamSettings';
 import TemplatesSettings from './tabs/TemplatesSettings';
 import AIConfigSettings from './tabs/AIConfigSettings';
 import StorageSettings from './tabs/StorageSettings';
 import BillingSettings from './tabs/BillingSettings';
+import ContactSettings from './tabs/ContactSettings';
 
 const TABS = [
   { id: 'profile', label: 'Profile', icon: User, component: ProfileSettings, description: 'Manage your personal details and avatar.' },
-  { id: 'workspace', label: 'Workspace', icon: Building2, component: WorkspaceSettings, description: 'Manage firm details and branding.' },
-  { id: 'team', label: 'Team', icon: Users, component: TeamSettings, description: 'Manage members, roles, and invitations.' },
   { id: 'templates', label: 'Templates', icon: FileText, component: TemplatesSettings, description: 'Upload and configure firm templates.' },
   { id: 'ai-config', label: 'AI Configuration', icon: Sparkles, component: AIConfigSettings, description: 'Fine-tune AI models and drafting logic.' },
   { id: 'storage', label: 'Storage', icon: HardDrive, component: StorageSettings, description: 'Monitor document storage and uploads.' },
   { id: 'billing', label: 'Billing', icon: CreditCard, component: BillingSettings, description: 'View plans, usage, and invoices.' },
+  { id: 'contact', label: 'Contact Us', icon: Sparkles, component: ContactSettings, description: 'Reach out to the Specter team.' },
 ];
 
 export default function SettingsClient({ initialData, initialTab = 'profile' }: { initialData: any, initialTab?: string }) {
@@ -46,6 +44,7 @@ export default function SettingsClient({ initialData, initialTab = 'profile' }: 
         {TABS.map((tab) => {
           const isActive = activeTabId === tab.id;
           const Icon = tab.icon;
+          const isContact = tab.id === 'contact';
           return (
             <button
               key={tab.id}
@@ -53,7 +52,9 @@ export default function SettingsClient({ initialData, initialTab = 'profile' }: 
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all group ${
                 isActive 
                   ? 'bg-muted text-primary border border-input' 
-                  : 'text-muted-foreground hover:bg-muted hover:text-primary border border-transparent'
+                  : isContact
+                    ? 'bg-primary/5 text-primary hover:bg-primary/10 border border-primary/20 mt-4'
+                    : 'text-muted-foreground hover:bg-muted hover:text-primary border border-transparent'
               }`}
             >
               <div className="flex items-center gap-3">

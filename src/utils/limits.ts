@@ -1,6 +1,6 @@
 export const LIMITS = {
   free: { cases: 1, documents: 4, chat: 10, storage: 5 },
-  pro: { cases: 10, documents: 30, chat: 100, storage: 500 },
+  pro: { cases: 10, documents: 30, chat: 100, storage: 50 },
   enterprise: { cases: 'Unlimited', documents: 'Unlimited', chat: 'Unlimited', storage: 'Unlimited' }
 };
 
