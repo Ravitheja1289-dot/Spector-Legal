@@ -49,14 +49,26 @@ export async function POST(req: Request) {
     );
 
     // Synchronously upgrade to pro
-    await supabaseAdmin
+    const { data: updateData } = await supabaseAdmin
       .from('subscriptions')
       .update({ 
         razorpay_subscription_id: razorpay_subscription_id,
         status: 'active',
         tier: 'pro'
       })
-      .eq('organization_id', orgMember.organization_id);
+      .eq('organization_id', orgMember.organization_id)
+      .select();
+
+    if (!updateData || updateData.length === 0) {
+      await supabaseAdmin
+        .from('subscriptions')
+        .insert({
+          organization_id: orgMember.organization_id,
+          razorpay_subscription_id: razorpay_subscription_id,
+          status: 'active',
+          tier: 'pro'
+        });
+    }
 
     return NextResponse.json({ status: 'success' });
   } catch (error) {

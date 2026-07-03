@@ -43,7 +43,7 @@ export async function POST(req: Request) {
         
         if (organizationId) {
           // Update the organization's subscription in Supabase
-          await supabaseAdmin
+          const { data: updateData } = await supabaseAdmin
             .from('subscriptions')
             .update({ 
               razorpay_subscription_id: subscriptionId,
@@ -51,7 +51,20 @@ export async function POST(req: Request) {
               status: 'active',
               tier: 'pro'
             })
-            .eq('organization_id', organizationId);
+            .eq('organization_id', organizationId)
+            .select();
+
+          if (!updateData || updateData.length === 0) {
+            await supabaseAdmin
+              .from('subscriptions')
+              .insert({
+                organization_id: organizationId,
+                razorpay_subscription_id: subscriptionId,
+                razorpay_customer_id: customerId,
+                status: 'active',
+                tier: 'pro'
+              });
+          }
         }
         break;
       }

@@ -6,7 +6,7 @@ import { formatDistanceToNow } from 'date-fns';
 import EditableFilename from '@/components/dashboard/EditableFilename';
 import UsageProgress from '@/components/dashboard/UsageProgress';
 import NewCaseButton from '@/components/dashboard/NewCaseButton';
-import { isLimitReached } from '@/utils/limits';
+import { isLimitReached, getLimit } from '@/utils/limits';
 
 export default async function DashboardHome() {
   const cookieStore = await cookies();
@@ -82,7 +82,7 @@ export default async function DashboardHome() {
             <Upload className="w-4 h-4" />
             Upload Document
           </Link>
-          <NewCaseButton canCreate={canCreateCase} />
+          <NewCaseButton canCreate={canCreateCase} currentCount={actualCasesCount} limit={getLimit(tier, 'cases')} />
         </div>
       </div>
 
