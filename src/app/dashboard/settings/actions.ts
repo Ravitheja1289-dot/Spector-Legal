@@ -21,6 +21,17 @@ export async function updateProfile(formData: FormData) {
     });
 
   if (error) throw error;
+  
+  const { data: orgMember } = await supabase
+    .from('organization_members')
+    .select('organization_id')
+    .eq('user_id', user.id)
+    .single();
+
+  if (orgMember) {
+    await logAuditAction(orgMember.organization_id, user.id, 'PROFILE_UPDATED', 'user_profile', user.id);
+  }
+
   revalidatePath('/dashboard/settings');
 }
 

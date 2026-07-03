@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { createClient } from '@/utils/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { logAuditAction } from '@/utils/audit';
 
 export async function deleteMatter(id: string) {
   // Use admin client to bypass RLS policies that might be blocking deletion
@@ -11,6 +12,10 @@ export async function deleteMatter(id: string) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SECRET_KEY!
   );
+
+  // Get org id for audit logging
+  const { data: matterInfo } = await supabaseAdmin.from('matters').select('organization_id').eq('id', id).single();
+  const orgId = matterInfo?.organization_id;
 
   // 1. Fetch all documents for this matter to get their storage paths
   const { data: docs } = await supabaseAdmin
@@ -49,6 +54,11 @@ export async function deleteMatter(id: string) {
     throw new Error('Failed to delete matter');
   }
 
+  if (orgId) {
+    const supabase = createClient(await cookies());
+    await logAuditAction(supabase, 'MATTER_DELETED', orgId, 'matter', id);
+  }
+
   revalidatePath('/dashboard/matters');
   revalidatePath('/dashboard');
 }
@@ -59,6 +69,9 @@ export async function saveNotepadContent(id: string, content: string) {
     process.env.SUPABASE_SECRET_KEY!
   );
 
+  const { data: matterInfo } = await supabaseAdmin.from('matters').select('organization_id').eq('id', id).single();
+  const orgId = matterInfo?.organization_id;
+
   const { error } = await supabaseAdmin
     .from('matters')
     .update({ notepad_content: content })
@@ -67,6 +80,11 @@ export async function saveNotepadContent(id: string, content: string) {
   if (error) {
     console.error('Failed to save notepad content:', error);
     throw new Error('Failed to save notes');
+  }
+
+  if (orgId) {
+    const supabase = createClient(await cookies());
+    await logAuditAction(supabase, 'MATTER_NOTEPAD_UPDATED', orgId, 'matter', id);
   }
 
   revalidatePath(`/dashboard/matters/${id}`);

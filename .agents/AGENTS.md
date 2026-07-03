@@ -19,7 +19,7 @@ Always deploy subagents for tasks that are even slightly complicated, especially
 After executing any change, always run the build (`npm run build`) to check for and resolve errors. Additionally, verify that any UI changes or new features work seamlessly in both Light Mode and Dark Mode by inspecting the Tailwind classes and components used (e.g. ensuring contrast and visibility using semantic classes like `bg-background` and `text-foreground`).
 
 # Mandatory Subagent Rule
-Whenever the user gives a task which is more than 4 to 5 lines long, you must always, always, always deploy subagents to assist with the workload.
+Whenever the user gives a task which is more than 2 tasks long, you must always, always, always deploy subagents to assist with the workload.
 
 # Architecture First Rule
 Before writing any code, understand the existing architecture.

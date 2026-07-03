@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { logAuditAction } from '@/utils/audit';
 
 export async function POST(req: Request) {
   try {
@@ -62,9 +63,11 @@ export async function POST(req: Request) {
                 razorpay_subscription_id: subscriptionId,
                 razorpay_customer_id: customerId,
                 status: 'active',
-                tier: 'pro'
+                tier: 'pro',
               });
           }
+          
+          await logAuditAction(supabaseAdmin, 'SUBSCRIPTION_ACTIVATED', organizationId, 'subscription', subscriptionId);
         }
         break;
       }
@@ -81,6 +84,8 @@ export async function POST(req: Request) {
             .from('subscriptions')
             .update({ status: 'inactive', tier: 'free' })
             .eq('organization_id', organizationId);
+            
+          await logAuditAction(supabaseAdmin, 'SUBSCRIPTION_CANCELLED', organizationId, 'subscription', subscriptionId);
         }
         break;
       }
