@@ -26,12 +26,10 @@ def process_document(document_id: str):
         doc_record = doc_res.data[0]
         
         # Enforce Subscription Limits
-        matter_id = doc_record.get("matter_id") or doc_record.get("case_id")
+        matter_id = doc_record.get("matter_id")
         org_id = None
         if matter_id:
             org_res = supabase.table("matters").select("organization_id").eq("id", matter_id).execute()
-            if not org_res.data:
-                org_res = supabase.table("cases").select("organization_id").eq("id", matter_id).execute()
             if org_res.data:
                 org_id = org_res.data[0]["organization_id"]
                 
