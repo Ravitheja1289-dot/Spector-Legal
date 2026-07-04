@@ -2,7 +2,6 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import { CalendarDays, AlertCircle } from 'lucide-react';
-import NewEventModal from '@/components/dashboard/NewEventModal';
 
 export const metadata = {
   title: 'Calendar | Specter Legal OS',
@@ -33,7 +32,6 @@ export default async function CalendarPage() {
           </h1>
           <p className="text-muted-foreground mt-1">Manage your schedule, deadlines, and meetings natively.</p>
         </div>
-        <NewEventModal />
       </div>
 
 

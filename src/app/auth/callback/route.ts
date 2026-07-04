@@ -13,25 +13,6 @@ export async function GET(request: Request) {
     const { error, data } = await supabase.auth.exchangeCodeForSession(code)
     
     if (!error) {
-      // Securely store the Google provider tokens in HttpOnly cookies
-      // so we can use them to add Calendar events without storing them in Supabase DB.
-      if (data?.session?.provider_token) {
-        cookieStore.set('google_provider_token', data.session.provider_token, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax',
-          maxAge: 3600, // Google tokens usually last 1 hour
-        });
-      }
-      if (data?.session?.provider_refresh_token) {
-        cookieStore.set('google_refresh_token', data.session.provider_refresh_token, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax',
-          maxAge: 60 * 60 * 24 * 30, // 30 days
-        });
-      }
-
       let finalNext = next;
       
       // If user is supposed to go to onboarding, check if they already have an organization
