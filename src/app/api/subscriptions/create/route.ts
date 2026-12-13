@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { razorpay } from '@/utils/razorpay';
+import { getRazorpayClient } from '@/utils/razorpay';
 import { createClient } from '@/utils/supabase/server';
 import { cookies } from 'next/headers';
 
@@ -32,6 +32,7 @@ export async function POST(req: Request) {
     }
 
     // Create a subscription on Razorpay
+    const razorpay = getRazorpayClient();
     const subscription = await razorpay.subscriptions.create({
       plan_id: planId,
       customer_notify: 1,
