@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { createClient } from '@/utils/supabase/server';
-import { PenTool, Search, Filter, FileText, ChevronRight } from 'lucide-react';
+import { getTemplatesCatalogClient } from '@/utils/supabase/templates';
+import { PenTool, Search, FileText, ChevronRight } from 'lucide-react';
+import type { CourtTemplate } from '@/types/templates';
 
 export default async function DocumentStudioPage({
   searchParams,
@@ -11,9 +13,10 @@ export default async function DocumentStudioPage({
   const { q, category } = await searchParams;
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
+  const templatesClient = getTemplatesCatalogClient(supabase);
 
   // Build the query
-  let query = supabase.from('templates').select('*').order('created_at', { ascending: false });
+  let query = templatesClient.from('templates').select('*').order('created_at', { ascending: false });
 
   if (q) {
     query = query.ilike('name', `%${q}%`);
@@ -22,11 +25,18 @@ export default async function DocumentStudioPage({
     query = query.eq('category', category);
   }
 
-  const { data: templates, error } = await query;
+  const { data: templatesData } = await query;
+  const templates = (templatesData as CourtTemplate[] | null) ?? [];
 
   // Extract unique categories for filter
-  const { data: allCategories } = await supabase.from('templates').select('category');
-  const uniqueCategories = Array.from(new Set(allCategories?.map(c => c.category).filter(Boolean)));
+  const { data: allCategories } = await templatesClient.from('templates').select('category');
+  const uniqueCategories = Array.from(
+    new Set(
+      (allCategories ?? [])
+        .map((c) => c.category)
+        .filter((c): c is string => typeof c === 'string' && c.length > 0)
+    )
+  );
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-20">
@@ -65,7 +75,7 @@ export default async function DocumentStudioPage({
           >
             All
           </Link>
-          {uniqueCategories.map((cat: any) => (
+          {uniqueCategories.map((cat: string) => (
             <Link 
               key={cat}
               href={`/dashboard/document-studio?category=${encodeURIComponent(cat)}${q ? `&q=${encodeURIComponent(q)}` : ''}`}
@@ -81,16 +91,16 @@ export default async function DocumentStudioPage({
 
       {/* Templates Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {templates && templates.length > 0 ? (
+        {templates.length > 0 ? (
           templates.map((template) => (
             <Link 
               href={`/dashboard/document-studio/${template.id}`} 
               key={template.id}
               className="bg-muted border border-border hover:border-ring rounded-xl overflow-hidden group transition-all duration-300 hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] hover:-translate-y-1 flex flex-col"
             >
-              <div className="h-32 bg-gradient-to-br from-[#F3F4F6] to-[#F9FAFB] border-b border-border p-5 relative overflow-hidden flex items-end">
-                <div className="absolute -top-6 -right-6 w-24 h-24 bg-muted rounded-full blur-2xl group-hover:bg-black/10 transition-all"></div>
-                <div className="absolute top-4 left-4 bg-muted border border-input px-2.5 py-1 text-[10px] uppercase tracking-wider font-semibold text-muted-foreground rounded-md">
+              <div className="h-32 bg-muted/60 dark:bg-card/80 border-b border-border p-5 relative overflow-hidden flex items-end">
+                <div className="absolute -top-6 -right-6 w-24 h-24 bg-muted rounded-full blur-2xl group-hover:bg-primary/10 transition-all"></div>
+                <div className="absolute top-4 left-4 bg-background/80 border border-input px-2.5 py-1 text-[10px] uppercase tracking-wider font-semibold text-muted-foreground rounded-md">
                   {template.category || 'General'}
                 </div>
                 <h3 className="text-xl font-semibold text-foreground tracking-tight z-10 leading-tight">

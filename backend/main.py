@@ -5,7 +5,7 @@ from typing import Optional
 from app.processor import process_document
 from app.summary import generate_matter_summary
 from app.chat import chat_with_matter
-from app.document_generator import generate_document_draft
+from app.document_generator import generate_document_draft, generate_structured_sections
 
 app = FastAPI(title="Specter AI Processing API")
 
@@ -53,14 +53,32 @@ def trigger_chat(request: ChatRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 class GenerateDocumentRequest(BaseModel):
-    template_content: str
-    system_prompt: str
-    variables: dict
-    context: str
+    template_content: str = ""
+    system_prompt: str = "You are an expert legal drafter."
+    variables: dict = {}
+    context: str = ""
+    sections_spec: Optional[list[dict]] = None
+    matter_id: Optional[str] = None
+    target_section_id: Optional[str] = None
 
 @app.post("/api/v1/generate-document")
 def generate_document(request: GenerateDocumentRequest):
     try:
+        if request.sections_spec is not None:
+            generated = generate_structured_sections(
+                sections_spec=request.sections_spec,
+                system_prompt=request.system_prompt,
+                variables=request.variables,
+                context=request.context,
+                matter_id=request.matter_id,
+                target_section_id=request.target_section_id,
+            )
+            return {
+                "status": "success",
+                "sections": generated.get("sections", {}),
+                "variables": generated.get("variables", {}),
+            }
+
         draft = generate_document_draft(
             template_content=request.template_content,
             system_prompt=request.system_prompt,
